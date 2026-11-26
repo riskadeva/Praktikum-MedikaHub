@@ -675,7 +675,78 @@
 
   <h2 class="sh" style="margin-top:20px;">B. LAB SESSION: Unit Testing &amp; Test Double Implementation</h2>
   
-  <h3 class="sh3">1. Practicum: Unit/Integration Testing (Customized for MedikaHub)</h3>
+  <h3 class="sh3">1. Cakupan 8 Fitur Utama MedikaHub (Unit Testing Suite)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:12%;">ID Fitur</th>
+        <th style="width:25%;">Nama Fitur</th>
+        <th style="width:33%;">Berkas &amp; Fokus Pengujian</th>
+        <th style="width:15%;">Jumlah Uji</th>
+        <th style="width:15%;">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>FS-001</strong></td>
+        <td>Login Pasien</td>
+        <td style="font-size:11px;"><code>src/loginPatient.js</code> (validasi format email, sandi salah, autentikasi sukses)</td>
+        <td style="text-align:center;">4 Tests</td>
+        <td><span style="background:#dcfce7;color:#166534;font-weight:700;padding:2px 6px;border-radius:4px;font-size:10.5px;">100% PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>FS-002</strong></td>
+        <td>Register Pasien Baru</td>
+        <td style="font-size:11px;"><code>src/registerPatient.js</code> (White-box 100% Statement &amp; 100% Branch Coverage)</td>
+        <td style="text-align:center;">8 Tests</td>
+        <td><span style="background:#dcfce7;color:#166534;font-weight:700;padding:2px 6px;border-radius:4px;font-size:10.5px;">100% PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>FS-003</strong></td>
+        <td>Forgot Password &amp; Reset</td>
+        <td style="font-size:11px;"><code>src/forgotPassword.js</code> (email terdaftar, OTP 6-digit, update password baru)</td>
+        <td style="text-align:center;">3 Tests</td>
+        <td><span style="background:#dcfce7;color:#166534;font-weight:700;padding:2px 6px;border-radius:4px;font-size:10.5px;">100% PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>FS-004</strong></td>
+        <td>Pencarian &amp; Filter Dokter</td>
+        <td style="font-size:11px;"><code>src/doctorService.js</code> (filter spesialisasi, domisili kota, BPJS, sort rating)</td>
+        <td style="text-align:center;">3 Tests</td>
+        <td><span style="background:#dcfce7;color:#166534;font-weight:700;padding:2px 6px;border-radius:4px;font-size:10.5px;">100% PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>FS-005</strong></td>
+        <td>Eksplorasi &amp; Filter Artikel</td>
+        <td style="font-size:11px;"><code>src/articleService.js</code> (filter kategori medis &amp; pencarian keyword artikel)</td>
+        <td style="text-align:center;">2 Tests</td>
+        <td><span style="background:#dcfce7;color:#166534;font-weight:700;padding:2px 6px;border-radius:4px;font-size:10.5px;">100% PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>FS-006</strong></td>
+        <td>Pengajuan Tanya Forum</td>
+        <td style="font-size:11px;"><code>src/forumService.js</code> (validasi isian judul/detail &amp; penugasan status Menunggu)</td>
+        <td style="text-align:center;">2 Tests</td>
+        <td><span style="background:#dcfce7;color:#166534;font-weight:700;padding:2px 6px;border-radius:4px;font-size:10.5px;">100% PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>FS-007</strong></td>
+        <td>Pendaftaran Webinar</td>
+        <td style="font-size:11px;"><code>src/webinarService.js</code> (kuota penuh, penambahan peserta, cegah email duplikat)</td>
+        <td style="text-align:center;">3 Tests</td>
+        <td><span style="background:#dcfce7;color:#166534;font-weight:700;padding:2px 6px;border-radius:4px;font-size:10.5px;">100% PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>FS-008</strong></td>
+        <td>Modal Detail &amp; Jadwal Dokter</td>
+        <td style="font-size:11px;"><code>src/doctorDetailService.js</code> (verifikasi nomor STR/SIP IDI &amp; jadwal praktik dokter)</td>
+        <td style="text-align:center;">2 Tests</td>
+        <td><span style="background:#dcfce7;color:#166534;font-weight:700;padding:2px 6px;border-radius:4px;font-size:10.5px;">100% PASS</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 class="sh3" style="margin-top:16px;">2. Practicum: Unit/Integration Testing (Contoh Kode Berstandar AAA)</h3>
   <table>
     <tr>
       <td style="width:20%;font-weight:600;background:#f8fafc;">Judul</td>
@@ -685,13 +756,11 @@
       <td style="font-weight:600;background:#f8fafc;">Testing<br><span style="font-size:10px;color:#64748b;">(Unit Test Code - AAA Pattern)</span></td>
       <td>
         <div class="code-win" style="background:#0f172a;font-size:10px;padding:8px;margin:0;">
-<span style="color:#94a3b8;">// File: tests/registerPatient.test.js (Arrange-Act-Assert Pattern)</span>
+<span style="color:#94a3b8;">// File: tests/registerPatient.test.js &amp; tests/allFeatures.test.js</span>
 <span style="color:#f43f5e;">const</span> { describe, test } = <span style="color:#38bdf8;">require</span>(<span style="color:#a5d6a7;">'node:test'</span>);
 <span style="color:#f43f5e;">const</span> assert = <span style="color:#38bdf8;">require</span>(<span style="color:#a5d6a7;">'node:assert/strict'</span>);
-<span style="color:#f43f5e;">const</span> { registerPatient } = <span style="color:#38bdf8;">require</span>(<span style="color:#a5d6a7;">'../src/registerPatient'</span>);
 
-<span style="color:#38bdf8;">describe</span>(<span style="color:#a5d6a7;">'Fitur FS-002: Pendaftaran Akun Pasien (White-Box Test Suite)'</span>, () => {
-  <span style="color:#94a3b8;">// Skenario Negatif: Validasi Nama Kosong</span>
+<span style="color:#38bdf8;">describe</span>(<span style="color:#a5d6a7;">'Fitur FS-002 &amp; Fitur MedikaHub (Arrange-Act-Assert Pattern)'</span>, () => {
   <span style="color:#38bdf8;">test</span>(<span style="color:#a5d6a7;">'TC-SC-01: Nama kosong menghasilkan INVALID_NAME'</span>, () => {
     <span style="color:#94a3b8;">// 1. Arrange</span>
     <span style="color:#f43f5e;">const</span> name = <span style="color:#a5d6a7;">''</span>, phone = <span style="color:#a5d6a7;">'081234567890'</span>, email = <span style="color:#a5d6a7;">'riska@medikahub.id'</span>, pass = <span style="color:#a5d6a7;">'Medika#2026'</span>, pass2 = <span style="color:#a5d6a7;">'Medika#2026'</span>, users = [];
@@ -699,18 +768,16 @@
     <span style="color:#f43f5e;">const</span> result = <span style="color:#38bdf8;">registerPatient</span>(name, phone, email, pass, pass2, users);
     <span style="color:#94a3b8;">// 3. Assert</span>
     assert.<span style="color:#38bdf8;">strictEqual</span>(result.status, <span style="color:#a5d6a7;">'INVALID_NAME'</span>);
-    assert.<span style="color:#38bdf8;">strictEqual</span>(result.message, <span style="color:#a5d6a7;">'Nama lengkap wajib diisi.'</span>);
   });
 
-  <span style="color:#94a3b8;">// Skenario Positif: Input Valid & Registrasi Berhasil</span>
-  <span style="color:#38bdf8;">test</span>(<span style="color:#a5d6a7;">'TC-SC-08: Seluruh input valid berhasil mendaftar (SUCCESS)'</span>, () => {
+  <span style="color:#38bdf8;">test</span>(<span style="color:#a5d6a7;">'TC-FS004-02: Memfilter dokter BPJS di kota Surabaya'</span>, () => {
     <span style="color:#94a3b8;">// 1. Arrange</span>
-    <span style="color:#f43f5e;">const</span> name = <span style="color:#a5d6a7;">'Riska Deva'</span>, phone = <span style="color:#a5d6a7;">'081234567890'</span>, email = <span style="color:#a5d6a7;">'pasien.baru@medikahub.id'</span>, pass = <span style="color:#a5d6a7;">'Medika#2026'</span>, pass2 = <span style="color:#a5d6a7;">'Medika#2026'</span>, users = [];
+    <span style="color:#f43f5e;">const</span> filters = { kota: <span style="color:#a5d6a7;">'Surabaya'</span>, bpjs: <span style="color:#f43f5e;">true</span> };
     <span style="color:#94a3b8;">// 2. Act</span>
-    <span style="color:#f43f5e;">const</span> result = <span style="color:#38bdf8;">registerPatient</span>(name, phone, email, pass, pass2, users);
+    <span style="color:#f43f5e;">const</span> res = <span style="color:#38bdf8;">filterDoctors</span>(dummyDoctors, filters);
     <span style="color:#94a3b8;">// 3. Assert</span>
-    assert.<span style="color:#38bdf8;">strictEqual</span>(result.status, <span style="color:#a5d6a7;">'SUCCESS'</span>);
-    assert.<span style="color:#38bdf8;">strictEqual</span>(users.length, 1);
+    assert.<span style="color:#38bdf8;">strictEqual</span>(res.count, 1);
+    assert.<span style="color:#38bdf8;">strictEqual</span>(res.data[0].id, <span style="color:#a5d6a7;">'d3'</span>);
   });
 });
         </div>
@@ -719,25 +786,25 @@
     <tr>
       <td style="font-weight:600;background:#f8fafc;">Description</td>
       <td style="font-size:11px;line-height:1.5;">
-        Pengujian unit dieksekusi dengan runner pengujian JavaScript Node.js (<code>node:test</code> &amp; <code>node:assert/strict</code>). Seluruh kasus uji mengimplementasikan arsitektur <strong>Arrange-Act-Assert (AAA)</strong> secara ketat, mencakup 7 skenario negatif (nama kosong, nomor ponsel salah, email salah, password pendek, kompleksitas kurang, konfirmasi salah, email duplikat) dan 1 skenario positif (pendaftaran sukses). Pengujian menguji seluruh jalur logika kendali internal secara terisolasi tanpa membutuhkan browser atau database fisik.
+        Pengujian unit modular mencakup seluruh 8 fitur MedikaHub menggunakan runner JavaScript bawaan Node.js (<code>node:test</code> &amp; <code>node:assert/strict</code>). Disusun menggunakan pola <strong>Arrange-Act-Assert (AAA)</strong> secara konsisten untuk skenario validasi negatif dan alur positif.
       </td>
     </tr>
     <tr>
       <td style="font-weight:600;background:#f8fafc;">Result</td>
       <td style="font-size:11px;">
-        <span style="background:#dcfce7;color:#166534;font-weight:700;padding:2px 8px;border-radius:4px;">13 Tests Passed (100% PASS)</span>, 0 Failed, Durasi: <strong>299 ms</strong>.<br>
-        Mencapai <strong>100.00% Line Coverage</strong>, <strong>100.00% Branch Coverage</strong>, dan <strong>100.00% Function Coverage</strong> pada modul <code>registerPatient.js</code>.
+        <span style="background:#dcfce7;color:#166534;font-weight:700;padding:2px 8px;border-radius:4px;">32 Tests Passed (100% PASS)</span>, 0 Failed, Durasi: <strong>493 ms</strong>.<br>
+        Mencapai <strong>100.00% Line &amp; Branch Coverage</strong> pada modul registrasi dan rata-rata <strong>95.78% Line Coverage</strong> lintas seluruh berkas sistem.
       </td>
     </tr>
     <tr>
       <td style="font-weight:600;background:#f8fafc;">Commit Link</td>
       <td>
-        <a href="https://github.com/riskadeva/MedikaHub/commit/1d9904f42310f75b83775543b6ade047c81f2e4b" style="color:#2563eb;font-family:monospace;font-size:11px;word-break:break-all;">https://github.com/riskadeva/MedikaHub/commit/1d9904f42310f75b83775543b6ade047c81f2e4b</a>
+        <a href="https://github.com/riskadeva/MedikaHub/commit/17946d24d9196d0beae5287071edee8b8efa271b" style="color:#2563eb;font-family:monospace;font-size:11px;word-break:break-all;">https://github.com/riskadeva/MedikaHub/commit/17946d24d9196d0beae5287071edee8b8efa271b</a>
       </td>
     </tr>
   </table>
 
-  <h3 class="sh3" style="margin-top:16px;">2. Test Double Implementation</h3>
+  <h3 class="sh3" style="margin-top:16px;">3. Test Double Implementation</h3>
   <table>
     <thead>
       <tr>
@@ -785,30 +852,38 @@
     <strong>Notes on Test Double Isolation:</strong> Penggunaan <em>Fake</em> dan <em>Mock</em> mengisolasi unit uji secara total: <em>Fake</em> membebaskan pengujian dari state <code>localStorage</code> browser yang rentan tercemar sisa data uji, sedangkan <em>Mock</em> memisahkan logika validasi bisnis dari manipulasi antarmuka DOM (dialog popup &amp; toast), memungkinkan unit test dieksekusi dalam hitungan milidetik secara konsisten.
   </p>
 
-  <h3 class="sh3" style="margin-top:16px;">3. Built-in Test Coverage Report (Istanbul / Node Test Runner)</h3>
+  <h3 class="sh3" style="margin-top:16px;">4. Built-in Test Coverage Report (Istanbul / Node Test Runner)</h3>
   <div class="code-win" style="background:#0f172a;font-size:10px;padding:10px;line-height:1.45;">
 # start of coverage report
 # ---------------------------------------------------------------------------------------------
 # file                           | line % | branch % | funcs % | uncovered lines
 # ---------------------------------------------------------------------------------------------
 # src                            |        |          |         | 
+#  articleService.js             | 100.00 |    92.86 |  100.00 | 
+#  doctorDetailService.js        |  94.87 |    63.64 |  100.00 | 7-8
+#  doctorService.js              |  89.19 |    92.31 |   71.43 | 25-28
+#  forgotPassword.js             |  82.86 |    70.00 |  100.00 | 7-8 10-11 21-22
+#  forumService.js               |  84.21 |    63.64 |  100.00 | 10-11 13-14 16-17
+#  loginPatient.js               |  82.35 |    80.00 |  100.00 | 10-11 16-17 21-22
 #  NotificationService.js        | 100.00 |   100.00 |  100.00 | 
 #  PatientRegistrationService.js | 100.00 |    90.91 |  100.00 | 
 #  registerPatient.js            | 100.00 |   100.00 |  100.00 | 
 #  UserRepository.js             |  74.47 |   100.00 |   37.50 | 10-12 15-16 19-20 34-36 39-40
+#  webinarService.js             |  80.39 |    53.85 |  100.00 | 7-8 10-11 13-14 16-17 21-22
 # tests                          |        |          |         | 
+#  allFeatures.test.js           | 100.00 |   100.00 |  100.00 | 
 #  registerPatient.test.js       | 100.00 |   100.00 |  100.00 | 
 #  testDoubles.test.js           | 100.00 |   100.00 |  100.00 | 
 # ---------------------------------------------------------------------------------------------
-# all files                      |  97.58 |    98.18 |   83.33 | 
+# all files                      |  95.78 |    86.47 |   91.03 | 
 # ---------------------------------------------------------------------------------------------
 # end of coverage report
-Test Suites:  2 passed, 2 total
-Tests:        13 passed, 13 total (8 White-box Tests + 5 Test Double Tests)
-Duration:     299.02 ms
+Test Suites:  3 passed, 3 total
+Tests:        32 passed, 32 total (8 White-box Tests + 5 Test Double Tests + 19 All-Features Tests)
+Duration:     493.65 ms
   </div>
 
-  <h3 class="sh3" style="margin-top:16px;">4. GitHub Issues</h3>
+  <h3 class="sh3" style="margin-top:16px;">5. GitHub Issues</h3>
   <table>
     <tr><td style="width:25%;font-weight:600;">GitHub Issue URL</td><td><a href="https://github.com/riskadeva/MedikaHub/issues/4" style="color:#2563eb;font-family:monospace;font-size:11px;">https://github.com/riskadeva/MedikaHub/issues/4</a></td></tr>
     <tr><td style="font-weight:600;">Judul Issue</td><td><strong>[TEST-WB] Implementasi White-Box Testing (Statement &amp; Branch Coverage) Fitur Pendaftaran Akun Pasien</strong></td></tr>

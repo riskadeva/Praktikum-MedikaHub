@@ -276,17 +276,42 @@ Fungsi `registerPatient` memiliki **7 Titik Keputusan ($D_1$ s.d. $D_7$)** yang 
 
 ## B. LAB SESSION: Unit Testing & Test Double Implementation
 
-### 1. Practicum: Unit/Integration Testing
+### 1. Practicum: Unit/Integration Testing (Cakupan 8 Fitur MedikaHub)
 
-*Customized for MedikaHub project (`FS-002: Pendaftaran Akun Pasien`).*
+*Customized for MedikaHub project — Pengujian Unit Menyeluruh untuk 8 Fitur Utama Pasien.*
 
+| ID Fitur | Nama Fitur / Modul | Berkas Unit Bisnis & Berkas Pengujian | Jumlah Test Case | Pola AAA & Status Hasil |
+| :---: | :--- | :--- | :---: | :---: |
+| **FS-001** | **Autentikasi / Login Pasien** | `src/loginPatient.js`<br>`tests/allFeatures.test.js` | 4 Kasus Uji | Skenario email/pass kosong, format email salah, password salah, & login sukses.<br>**PASS (100%)** |
+| **FS-002** | **Pendaftaran Akun Pasien Baru (Register)** | `src/registerPatient.js`<br>`tests/registerPatient.test.js` | 8 Kasus Uji | Pengujian White-box lengkap (100% Statement & 100% Branch Coverage).<br>**PASS (100%)** |
+| **FS-003** | **Forgot Password & Reset Sandi** | `src/forgotPassword.js`<br>`tests/allFeatures.test.js` | 3 Kasus Uji | Permintaan reset email tak terdaftar, generate OTP 6-digit, & update password $\ge 8$ char.<br>**PASS (100%)** |
+| **FS-004** | **Pencarian & Filter Dokter** | `src/doctorService.js`<br>`tests/allFeatures.test.js` | 3 Kasus Uji | Filter spesialisasi (Kardiologi), filter domisili & kepesertaan BPJS, serta sort rating.<br>**PASS (100%)** |
+| **FS-005** | **Eksplorasi & Filter Info Penyakit (Artikel)** | `src/articleService.js`<br>`tests/allFeatures.test.js` | 2 Kasus Uji | Filter kategori medis artikel dan pencarian artikel berdasarkan kata kunci *query*.<br>**PASS (100%)** |
+| **FS-006** | **Pengajuan Pertanyaan Forum Diskusi** | `src/forumService.js`<br>`tests/allFeatures.test.js` | 2 Kasus Uji | Validasi kelengkapan isian & panjang judul, penugasan status awal "Menunggu".<br>**PASS (100%)** |
+| **FS-007** | **Pendaftaran Agenda & Webinar Kesehatan** | `src/webinarService.js`<br>`tests/allFeatures.test.js` | 3 Kasus Uji | Validasi kuota penuh, registrasi sukses & inkremen peserta, pencegahan email duplikat.<br>**PASS (100%)** |
+| **FS-008** | **Peninjauan Modal Detail & Jadwal Dokter** | `src/doctorDetailService.js`<br>`tests/allFeatures.test.js` | 2 Kasus Uji | Validasi keberadaan dokter, verifikasi nomor STR/SIP IDI, dan rincian jadwal praktik.<br>**PASS (100%)** |
+
+---
+
+### Rincian Lembar Kerja Pengujian Unit (Format Template Laboratorium)
+
+#### Tabel 1: Lembar Pengujian Unit Fitur Inti (FS-002: Pendaftaran Akun Pasien)
 | Komponen | Penjelasan & Bukti Pengujian |
 | :--- | :--- |
 | **Judul** | **Fitur FS-002: Pendaftaran Akun Pasien Baru (`registerPatient`)** |
-| **Testing** | ```javascript<br>// File: tests/registerPatient.test.js (Penerapan Pola Arrange-Act-Assert)<br>const { describe, test } = require('node:test');<br>const assert = require('node:assert/strict');<br>const { registerPatient } = require('../src/registerPatient');<br><br>describe('Fitur FS-002: Pendaftaran Akun Pasien (Unit Testing White-Box)', () => {<br>  // Skenario Negatif: Validasi Nama Wajib Diisi<br>  test('TC-SC-01 / TC-BC-01: Nama kosong menghasilkan INVALID_NAME', () => {<br>    // Arrange<br>    const name = '';<br>    const phone = '081234567890';<br>    const email = 'riska@medikahub.id';<br>    const pass = 'Medika#2026';<br>    const pass2 = 'Medika#2026';<br>    const existingUsers = [];<br><br>    // Act<br>    const result = registerPatient(name, phone, email, pass, pass2, existingUsers);<br><br>    // Assert<br>    assert.strictEqual(result.status, 'INVALID_NAME');<br>    assert.strictEqual(result.message, 'Nama lengkap wajib diisi.');<br>  });<br><br>  // Skenario Positif: Registrasi Akun Berhasil<br>  test('TC-SC-08 / TC-BC-08: Seluruh input valid berhasil mendaftar (SUCCESS)', () => {<br>    // Arrange<br>    const name = 'Riska Deva';<br>    const phone = '081234567890';<br>    const email = 'pasien.baru@medikahub.id';<br>    const pass = 'Medika#2026';<br>    const pass2 = 'Medika#2026';<br>    const existingUsers = [];<br><br>    // Act<br>    const result = registerPatient(name, phone, email, pass, pass2, existingUsers);<br><br>    // Assert<br>    assert.strictEqual(result.status, 'SUCCESS');<br>    assert.strictEqual(result.message, 'Pendaftaran berhasil! Akun telah dibuat.');<br>    assert.strictEqual(existingUsers.length, 1);<br>    assert.strictEqual(existingUsers[0].email, 'pasien.baru@medikahub.id');<br>  });<br>});<br>``` |
-| **Description** | Pengujian unit diimplementasikan menggunakan runner pengujian JavaScript bawaan Node.js (`node:test` & `node:assert/strict`) yang sepenuhnya kompatibel dengan ekosistem Jest/Istanbul. Setiap kasus uji disusun secara ketat mengikuti pola **Arrange-Act-Assert (AAA)**:<br>1. **Arrange**: Menyiapkan variabel input parameter (`name`, `phone`, `email`, `pass`, `pass2`) dan menginisialisasi repositori pengguna.<br>2. **Act**: Mengeksekusi fungsi unit target `registerPatient(...)`.<br>3. **Assert**: Memvalidasi kepastian status balikan (`INVALID_NAME`, `INVALID_PHONE`, `INVALID_EMAIL`, `INVALID_PASSWORD_LENGTH`, `INVALID_PASSWORD_COMPLEXITY`, `PASSWORD_MISMATCH`, `DUPLICATE_EMAIL`, `SUCCESS`) serta mutasi state data.<br>Pengujian mencakup **7 skenario negatif** (penolakan berbagai kesalahan input) dan **1 skenario positif** (keberhasilan pembuatan akun baru), menjamin seluruh 20 statement ($100\%$) dan 14 branch ($100\%$) tereksekusi secara terisolasi tanpa memerlukan browser atau server backend fisik. |
-| **Result** | Seluruh **8 kasus uji Statement & Branch Coverage** dan **5 kasus uji Test Double** berhasil dieksekusi dengan status **100% PASS (13 passed, 0 failed)**.<br>Waktu eksekusi pengujian: **299 ms**.<br>Metrik cakupan: **100.00% Line Coverage, 100.00% Branch Coverage, 100.00% Function Coverage** pada berkas unit utama `src/registerPatient.js`. |
-| **Commit Link** | [https://github.com/riskadeva/MedikaHub/commit/1d9904f42310f75b83775543b6ade047c81f2e4b](https://github.com/riskadeva/MedikaHub/commit/1d9904f42310f75b83775543b6ade047c81f2e4b) |
+| **Testing** | ```javascript<br>// Berkas: tests/registerPatient.test.js (Pola Arrange-Act-Assert)<br>describe('Fitur FS-002: Pendaftaran Akun Pasien (Unit Testing White-Box)', () => {<br>  test('TC-SC-01 / TC-BC-01: Nama kosong menghasilkan INVALID_NAME', () => {<br>    // Arrange<br>    const name = '', phone = '081234567890', email = 'riska@medikahub.id', pass = 'Medika#2026', pass2 = 'Medika#2026', users = [];<br>    // Act<br>    const result = registerPatient(name, phone, email, pass, pass2, users);<br>    // Assert<br>    assert.strictEqual(result.status, 'INVALID_NAME');<br>    assert.strictEqual(result.message, 'Nama lengkap wajib diisi.');<br>  });<br>  test('TC-SC-08 / TC-BC-08: Seluruh input valid berhasil mendaftar (SUCCESS)', () => {<br>    // Arrange<br>    const name = 'Riska Deva', phone = '081234567890', email = 'pasien.baru@medikahub.id', pass = 'Medika#2026', pass2 = 'Medika#2026', users = [];<br>    // Act<br>    const result = registerPatient(name, phone, email, pass, pass2, users);<br>    // Assert<br>    assert.strictEqual(result.status, 'SUCCESS');<br>    assert.strictEqual(users.length, 1);<br>  });<br>});<br>``` |
+| **Description** | Pengujian unit memverifikasi seluruh alur logika registrasi menggunakan pola **Arrange-Act-Assert (AAA)**, mengevaluasi 7 skenario negatif dan 1 skenario positif guna memastikan 100% statement dan branch dieksekusi secara terisolasi tanpa browser/database fisik. |
+| **Result** | **8 Test Cases PASS (100%)**, Durasi eksekusi: **13 ms**, Cakupan kode: **100.00% Line, 100.00% Branch, 100.00% Functions** pada `src/registerPatient.js`. |
+| **Commit Link** | [https://github.com/riskadeva/MedikaHub/commit/17946d24d9196d0beae5287071edee8b8efa271b](https://github.com/riskadeva/MedikaHub/commit/17946d24d9196d0beae5287071edee8b8efa271b) |
+
+#### Tabel 2: Lembar Pengujian Unit Fitur Tambahan (FS-001, FS-003 s.d. FS-008)
+| Komponen | Penjelasan & Bukti Pengujian |
+| :--- | :--- |
+| **Judul** | **Fitur Interaktif MedikaHub (FS-001, FS-003, FS-004, FS-005, FS-006, FS-007, FS-008)** |
+| **Testing** | ```javascript<br>// Berkas: tests/allFeatures.test.js (Contoh Skenario FS-004 Filter Dokter & FS-007 Webinar)<br>test('TC-FS004-02: Memfilter dokter BPJS di kota Surabaya', () => {<br>  // Arrange<br>  const filters = { kota: 'Surabaya', bpjs: true };<br>  // Act<br>  const res = filterDoctors(dummyDoctors, filters);<br>  // Assert<br>  assert.strictEqual(res.count, 1);<br>  assert.strictEqual(res.data[0].id, 'd3');<br>});<br><br>test('TC-FS007-02: Berhasil mendaftar webinar & menambah kuota terisi', () => {<br>  // Arrange<br>  const reg = { nama: 'Riska Deva', email: 'riska@medikahub.id', hp: '081234567890' };<br>  // Act<br>  const res = registerWebinar('w1', reg, webinars, []);<br>  // Assert<br>  assert.strictEqual(res.status, 'SUCCESS');<br>  assert.strictEqual(webinars[0].daftar, 50);<br>});<br>``` |
+| **Description** | Pengujian unit modular memvalidasi fungsionalitas logika bisnis untuk 7 fitur pendukung: otentikasi login, reset password OTP, algoritma pencarian & penyaringan dokter (spesialisasi, kota, BPJS, sortir rating/ulasan), filtering artikel edukasi kesehatan, pengajuan forum tanya jawab dokter, registrasi webinar kuota dinamis, serta rendering modal detail dokter dengan verifikasi izin STR/SIP. |
+| **Result** | **19 Kasus Uji Tambahan PASS (100%)**, total bersama FS-002 dan Test Double menjadi **32 passed tests** tanpa ada kegagalan sama sekali (*0 failed*). |
+| **Commit Link** | [https://github.com/riskadeva/MedikaHub/commit/17946d24d9196d0beae5287071edee8b8efa271b](https://github.com/riskadeva/MedikaHub/commit/17946d24d9196d0beae5287071edee8b8efa271b) |
 
 ---
 
@@ -310,13 +335,53 @@ Dalam pengujian unit modern, unit kode yang diuji harus diisolasi dari dependens
 
 ### 3. Built-in Test Coverage Report
 
-Berikut adalah laporan cakupan pengujian bawaan (*Built-in Test Coverage Report*) yang dihasilkan langsung dari eksekusi `npm test` (`node --test --experimental-test-coverage`):
+Berikut adalah laporan cakupan pengujian bawaan (*Built-in Test Coverage Report*) yang dihasilkan langsung dari eksekusi `npm test` (`node --test --experimental-test-coverage tests/*.test.js`) mencakup seluruh 8 fitur MedikaHub dan implementasi Test Double:
 
 ```bash
 > medikahub-testing@1.0.0 test
 > node --test --experimental-test-coverage tests/*.test.js
 
 TAP version 13
+# Subtest: FS-001: Autentikasi / Login Pasien (AAA Pattern)
+    ok 1 - TC-FS001-01: Gagal login jika email dan password kosong
+    ok 2 - TC-FS001-02: Gagal login jika format email tidak valid
+    ok 3 - TC-FS001-03: Gagal login jika password salah
+    ok 4 - TC-FS001-04: Berhasil login dengan kredensial valid
+ok 1 - FS-001: Autentikasi / Login Pasien (AAA Pattern) [12.44ms]
+
+# Subtest: FS-003: Lupa Password & Reset Sandi (AAA Pattern)
+    ok 1 - TC-FS003-01: Menolak permintaan reset jika email tidak ditemukan
+    ok 2 - TC-FS003-02: Berhasil mengirim kode OTP untuk email terdaftar
+    ok 3 - TC-FS003-03: Berhasil mereset sandi baru minimal 8 karakter
+ok 2 - FS-003: Lupa Password & Reset Sandi (AAA Pattern) [1.65ms]
+
+# Subtest: FS-004: Pencarian & Filter Dokter (AAA Pattern)
+    ok 1 - TC-FS004-01: Memfilter dokter berdasarkan spesialisasi Kardiologi
+    ok 2 - TC-FS004-02: Memfilter dokter BPJS di kota Surabaya
+    ok 3 - TC-FS004-03: Mengurutkan dokter berdasarkan Rating tertinggi
+ok 3 - FS-004: Pencarian & Filter Dokter (AAA Pattern) [1.59ms]
+
+# Subtest: FS-005: Eksplorasi & Filter Artikel Medis (AAA Pattern)
+    ok 1 - TC-FS005-01: Memfilter artikel berdasarkan kategori Kardiologi
+    ok 2 - TC-FS005-02: Mencari artikel berdasarkan kata kunci query pencarian
+ok 4 - FS-005: Eksplorasi & Filter Artikel Medis (AAA Pattern) [2.64ms]
+
+# Subtest: FS-006: Pengajuan Pertanyaan Forum Diskusi (AAA Pattern)
+    ok 1 - TC-FS006-01: Gagal mengajukan jika judul pertanyaan kosong
+    ok 2 - TC-FS006-02: Berhasil mengajukan pertanyaan dengan status awal Menunggu
+ok 5 - FS-006: Pengajuan Pertanyaan Forum Diskusi (AAA Pattern) [4.57ms]
+
+# Subtest: FS-007: Pendaftaran Agenda & Webinar Kesehatan (AAA Pattern)
+    ok 1 - TC-FS007-01: Gagal daftar jika kuota peserta sudah penuh
+    ok 2 - TC-FS007-02: Berhasil mendaftar saat kuota tersedia dan menambah counter peserta
+    ok 3 - TC-FS007-03: Menolak pendaftaran ganda (duplicate email) pada webinar yang sama
+ok 6 - FS-007: Pendaftaran Agenda & Webinar Kesehatan (AAA Pattern) [2.14ms]
+
+# Subtest: FS-008: Peninjauan Modal Detail & Jadwal Dokter (AAA Pattern)
+    ok 1 - TC-FS008-01: Mengembalikan error jika ID dokter tidak ditemukan
+    ok 2 - TC-FS008-02: Berhasil mengambil modal detail lengkap dengan verifikasi STR/SIP IDI dan jadwal
+ok 7 - FS-008: Peninjauan Modal Detail & Jadwal Dokter (AAA Pattern) [1.88ms]
+
 # Subtest: Fitur FS-002: Pendaftaran Akun Pasien (Unit Testing White-Box)
     ok 1 - TC-SC-01 / TC-BC-01: Nama kosong harus menghasilkan status INVALID_NAME
     ok 2 - TC-SC-02 / TC-BC-02: Format nomor HP tidak valid harus menghasilkan INVALID_PHONE
@@ -326,7 +391,7 @@ TAP version 13
     ok 6 - TC-SC-06 / TC-BC-06: Konfirmasi password berbeda harus menghasilkan PASSWORD_MISMATCH
     ok 7 - TC-SC-07 / TC-BC-07: Email yang sudah terdaftar harus menghasilkan DUPLICATE_EMAIL
     ok 8 - TC-SC-08 / TC-BC-08: Seluruh input valid berhasil mendaftar (status SUCCESS)
-ok 1 - Fitur FS-002: Pendaftaran Akun Pasien (Unit Testing White-Box) [10.38ms]
+ok 8 - Fitur FS-002: Pendaftaran Akun Pasien (Unit Testing White-Box) [13.20ms]
 
 # Subtest: Implementasi Test Double (FS-002: Registrasi Pasien MedikaHub)
     ok 1 - 1. Dummy: Object placeholder untuk parameter logger yang tidak digunakan saat validasi
@@ -334,32 +399,40 @@ ok 1 - Fitur FS-002: Pendaftaran Akun Pasien (Unit Testing White-Box) [10.38ms]
     ok 3 - 3. Fake: Menggunakan In-Memory Repository untuk isolasi penyimpanan pengguna tanpa localStorage/database
     ok 4 - 4. Mock: Memverifikasi interaksi pemanggilan metode notifikasi selamat datang
     ok 5 - 5. Spy: Memonitor pemanggilan metode pada objek NotificationService asli tanpa mengganti implementasinya
-ok 2 - Implementasi Test Double (FS-002: Registrasi Pasien MedikaHub) [16.22ms]
+ok 9 - Implementasi Test Double (FS-002: Registrasi Pasien MedikaHub) [19.82ms]
 
-1..2
-# tests 13
-# suites 2
-# pass 13
+1..9
+# tests 32
+# suites 9
+# pass 32
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 299.02
+# duration_ms 493.65
 
 # start of coverage report
 # ---------------------------------------------------------------------------------------------
 # file                           | line % | branch % | funcs % | uncovered lines
 # ---------------------------------------------------------------------------------------------
 # src                            |        |          |         | 
+#  articleService.js             | 100.00 |    92.86 |  100.00 | 
+#  doctorDetailService.js        |  94.87 |    63.64 |  100.00 | 7-8
+#  doctorService.js              |  89.19 |    92.31 |   71.43 | 25-28
+#  forgotPassword.js             |  82.86 |    70.00 |  100.00 | 7-8 10-11 21-22
+#  forumService.js               |  84.21 |    63.64 |  100.00 | 10-11 13-14 16-17
+#  loginPatient.js               |  82.35 |    80.00 |  100.00 | 10-11 16-17 21-22
 #  NotificationService.js        | 100.00 |   100.00 |  100.00 | 
 #  PatientRegistrationService.js | 100.00 |    90.91 |  100.00 | 
 #  registerPatient.js            | 100.00 |   100.00 |  100.00 | 
 #  UserRepository.js             |  74.47 |   100.00 |   37.50 | 10-12 15-16 19-20 34-36 39-40
+#  webinarService.js             |  80.39 |    53.85 |  100.00 | 7-8 10-11 13-14 16-17 21-22
 # tests                          |        |          |         | 
+#  allFeatures.test.js           | 100.00 |   100.00 |  100.00 | 
 #  registerPatient.test.js       | 100.00 |   100.00 |  100.00 | 
 #  testDoubles.test.js           | 100.00 |   100.00 |  100.00 | 
 # ---------------------------------------------------------------------------------------------
-# all files                      |  97.58 |    98.18 |   83.33 | 
+# all files                      |  95.78 |    86.47 |   91.03 | 
 # ---------------------------------------------------------------------------------------------
 # end of coverage report
 ```
