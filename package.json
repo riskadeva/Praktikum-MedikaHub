@@ -1,0 +1,21 @@
+{
+  "name": "medikahub-testing",
+  "version": "1.0.0",
+  "description": "Pengujian Perangkat Lunak MedikaHub - Modul 4 White-Box Testing & Unit Testing",
+  "main": "src/registerPatient.js",
+  "scripts": {
+    "test": "node --test --experimental-test-coverage tests/*.test.js",
+    "test:unit": "node --test --experimental-test-coverage tests/registerPatient.test.js",
+    "test:doubles": "node --test --experimental-test-coverage tests/testDoubles.test.js"
+  },
+  "keywords": [
+    "white-box-testing",
+    "statement-coverage",
+    "branch-coverage",
+    "test-doubles",
+    "unit-testing",
+    "medikahub"
+  ],
+  "author": "Riska Nurhayati Deva (202310370311371)",
+  "license": "ISC"
+}
