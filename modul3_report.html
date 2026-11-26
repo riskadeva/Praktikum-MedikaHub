@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Dokumen Execution Log Modul 3 - MedikaHub</title>
+<style>
+  @page {
+    size: A4;
+    margin: 20mm 15mm 20mm 15mm;
+  }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #1f2937;
+    line-height: 1.5;
+    font-size: 10pt;
+  }
+  h1 {
+    color: #0f2a4a;
+    font-size: 18pt;
+    border-bottom: 2px solid #1e40af;
+    padding-bottom: 6px;
+    margin-top: 0;
+  }
+  h2 {
+    color: #1e40af;
+    font-size: 13pt;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 4px;
+    margin-top: 18px;
+    page-break-after: avoid;
+  }
+  h3 {
+    color: #0f2a4a;
+    font-size: 11pt;
+    margin-top: 14px;
+    page-break-after: avoid;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 8.5pt;
+    page-break-inside: auto;
+  }
+  tr {
+    page-break-inside: avoid;
+    page-break-after: auto;
+  }
+  th {
+    background: #1e40af;
+    color: #ffffff;
+    font-weight: 600;
+    text-align: left;
+    padding: 6px 8px;
+    border: 1px solid #cbd5e1;
+  }
+  td {
+    padding: 5px 8px;
+    border: 1px solid #cbd5e1;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+  .badge-pass {
+    background: #d1fae5;
+    color: #065f46;
+    font-weight: bold;
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-align: center;
+    display: inline-block;
+  }
+  .badge-fail {
+    background: #fee2e2;
+    color: #991b1b;
+    font-weight: bold;
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-align: center;
+    display: inline-block;
+  }
+  .card {
+    background: #f1f5f9;
+    border-left: 4px solid #1e40af;
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-size: 9pt;
+  }
+  .code {
+    font-family: Consolas, monospace;
+    font-size: 8pt;
+    background: #e2e8f0;
+    padding: 2px 4px;
+    border-radius: 3px;
+  }
+  pre {
+    background: #1e293b;
+    color: #f8fafc;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 8pt;
+    overflow-x: auto;
+  }
+  .page-break {
+    page-break-before: always;
+  }
+</style>
+</head>
+<body>
+
+<h1>Dokumen Execution Log BVA, EP, dan Test Artifact (Modul 3)</h1>
+<p style="color:#64748b; font-size:10pt; margin-top:-6px;"><strong>MedikaHub — Platform Informasi Kesehatan Digital</strong> | Praktikum Pengujian Perangkat Lunak D</p>
+
+<div class="card">
+  <strong>Informasi Praktikan & Uji:</strong><br>
+  • <strong>Nama Praktikan:</strong> Riska Nurhayati Deva &nbsp;|&nbsp; <strong>NIM:</strong> 202310370311371<br>
+  • <strong>Kelas:</strong> Praktikum Pengujian Perangkat Lunak D &nbsp;|&nbsp; <strong>Institusi:</strong> Universitas Muhammadiyah Malang<br>
+  • <strong>Peran yang Diuji:</strong> Masyarakat / Pasien (End-User Konsisten) &nbsp;|&nbsp; <strong>Tanggal:</strong> 11 November 2026<br>
+  • <strong>File Workbook Excel Terkait:</strong> <span class="code">MODUL_3_EXECUTION_LOG_BVA_EP_MEDIKAHUB.xlsx</span>
+</div>
+
+<h2>1. Ringkasan Eksekutif & Kepatuhan Aturan Wajib Modul 3</h2>
+<p>Dokumen ini menyajikan hasil perancangan dan eksekusi pengujian spesifikasi (Black Box Testing) menggunakan teknik <strong>Boundary Value Analysis (BVA)</strong> dan <strong>Equivalence Partitioning (EP)</strong> metode <strong>Weak Robust</strong> pada platform MedikaHub. Untuk memenuhi permintaan pengujian multi-fitur, pengujian dilakukan pada <strong>2 fitur utama</strong>:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>No.</th>
+      <th>Aturan Wajib Modul 3</th>
+      <th>Target Pemeriksaan</th>
+      <th>Realisasi pada MedikaHub</th>
+      <th>Status Kepatuhan</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align:center;">1</td>
+      <td><strong>BVA = 4n + 1</strong></td>
+      <td>n adalah jumlah variabel independen. Hitung 4n+1 sesuai fitur sendiri.</td>
+      <td><strong>FS-002 (n=3)</strong>: 4(3)+1 = <strong>13 TC</strong><br><strong>FS-007 (n=2)</strong>: 4(2)+1 = <strong>9 TC</strong><br>Total BVA = <strong>22 Test Case</strong></td>
+      <td style="text-align:center;"><span class="badge-pass">100% PATUH</span></td>
+    </tr>
+    <tr>
+      <td style="text-align:center;">2</td>
+      <td><strong>EP Tanpa Rumus Baku</strong></td>
+      <td>Partisi dan test case mengikuti hasil analisis spesifikasi.</td>
+      <td>Partisi dianalisis dari aturan bisnis UI dan validasi kode JavaScript <code>index.html</code>. Total EP = <strong>26 Test Case</strong>.</td>
+      <td style="text-align:center;"><span class="badge-pass">100% PATUH</span></td>
+    </tr>
+    <tr>
+      <td style="text-align:center;">3</td>
+      <td><strong>Weak Robust EP</strong></td>
+      <td>Satu invalid per kasus. Input lain tetap valid ketika satu partisi invalid diuji.</td>
+      <td>Setiap skenario invalid hanya menguji tepat 1 partisi invalid sementara input lain berada pada partisi valid baseline (mencegah error masking).</td>
+      <td style="text-align:center;"><span class="badge-pass">100% PATUH</span></td>
+    </tr>
+    <tr>
+      <td style="text-align:center;">4</td>
+      <td><strong>Rancangan & Eksekusi 1 Sheet</strong></td>
+      <td>Sheet <code>04_Rancangan_dan_Eksekusi</code> memuat kolom desain dan hasil aktual bersama.</td>
+      <td>Sheet 04 memuat seluruh 48 test case (13 kolom lengkap: Steps, Test Data, Expected, Actual, Status, Defect).</td>
+      <td style="text-align:center;"><span class="badge-pass">100% PATUH</span></td>
+    </tr>
+    <tr>
+      <td style="text-align:center;">5</td>
+      <td><strong>Incident Hanya untuk Defect Diamati</strong></td>
+      <td>Jangan membuat defect fiktif.</td>
+      <td>Tiga defect riil ditemukan langsung dari pemeriksaan kode sumber JS: INC-001, INC-002, dan INC-003.</td>
+      <td style="text-align:center;"><span class="badge-pass">100% PATUH</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>2. Cakupan Fitur & Ringkasan Metrik</h2>
+<table>
+  <thead>
+    <tr>
+      <th>ID Fitur</th>
+      <th>Nama Fitur</th>
+      <th>Jenis Fitur</th>
+      <th>BVA (4n+1)</th>
+      <th>EP Weak Robust</th>
+      <th>Total TC</th>
+      <th>Lulus</th>
+      <th>Gagal</th>
+      <th>Defect Riil</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>FS-002</strong></td>
+      <td>Pendaftaran Akun Baru (Register Pasien)</td>
+      <td>Autentikasi Inti</td>
+      <td>13 TC (n=3)</td>
+      <td>16 TC</td>
+      <td><strong>29 TC</strong></td>
+      <td>28</td>
+      <td>1</td>
+      <td>INC-001</td>
+    </tr>
+    <tr>
+      <td><strong>FS-007</strong></td>
+      <td>Pendaftaran Agenda & Webinar Kesehatan</td>
+      <td>Transaksi Publik</td>
+      <td>9 TC (n=2)</td>
+      <td>10 TC</td>
+      <td><strong>19 TC</strong></td>
+      <td>17</td>
+      <td>2</td>
+      <td>INC-002, INC-003</td>
+    </tr>
+    <tr style="background:#dbeafe; font-weight:bold;">
+      <td colspan="3" style="text-align:center;">TOTAL KESELURUHAN</td>
+      <td>22 TC</td>
+      <td>26 TC</td>
+      <td>48 TC</td>
+      <td>45 (93.75%)</td>
+      <td>3 (6.25%)</td>
+      <td>3 DEFECT</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="page-break"></div>
+
+<h2>3. Boundary Value Analysis (BVA) — Perancangan Nilai Batas</h2>
+
+<h3>3.1 Fitur 1: FS-002 Register Pasien (n = 3, Total = 13 Test Case)</h3>
+<p>Form pendaftaran memiliki 3 variabel independen kuantitatif:</p>
+<ul>
+  <li><strong>V1 (Nama Lengkap)</strong>: Batas domain wajar [1, 50] karakter. min=1, min+=2, nom=20, max-=49, max=50.</li>
+  <li><strong>V2 (Nomor Telepon)</strong>: Batas digit [10, 13] (Format 08... sesuai regex). min=10, min+=11, nom=12, max-=12, max=13.</li>
+  <li><strong>V3 (Password)</strong>: Batas karakter [8, 32] (Minimal 8 karakter). min=8, min+=9, nom=12, max-=31, max=32.</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID Test Case</th>
+      <th>Variasi Uji</th>
+      <th>V1 (Nama)</th>
+      <th>V2 (Telepon)</th>
+      <th>V3 (Password)</th>
+      <th>Hasil yang Diharapkan</th>
+      <th>Hasil Aktual</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>TC-BVA-REG-01</td><td>V1 = min (1)</td><td>1</td><td>12</td><td>12</td><td>Registrasi Berhasil</td><td>Berhasil (Toast sukses)</td><td><span class="badge-pass">Lulus</span></td></tr>
+    <tr><td>TC-BVA-REG-02</td><td>V1 = min+ (2)</td><td>2</td><td>12</td><td>12</td><td>Registrasi Berhasil</td><td>Berhasil</td><td><span class="badge-pass">Lulus</span></td></tr>
+    <tr><td>TC-BVA-REG-03</td><td>V1 = max- (49)</td><td>49</td><td>12</td><td>12</td><td>Registrasi Berhasil</td><td>Berhasil</td><td><span class="badge-pass">Lulus</span></td></tr>
+    <tr><td>TC-BVA-REG-04</td><td>V1 = max (50)</td><td>50</td><td>12</td><td>12</td><td>Registrasi Berhasil</td><td>Berhasil</td><td><span class="badge-pass">Lulus</span></td></tr>
+    <tr><td>TC-BVA-REG-05</td><td>V2 = min (10)</td><td>20</td><td>10</td><td>12</td><td>Registrasi Berhasil</td><td>Berhasil (Regex lolos)</td><td><span class="badge-pass">Lulus</span></td></tr>
+    <tr><td>TC-BVA-REG-06</td><td>V2 = min+ (11)</td><td>20</td><td>11</td><td>12</td><td>Registrasi Berhasil</td><td>Berhasil</td><td><span class="badge-pass">Lulus</span></td></tr>
+    <tr><td>TC-BVA-REG-07</td><td>V2 = max- (12)</td><td>20</td><td>12</td><td>12</td><td>Registrasi Berhasil</td><td>Berhasil</td><td><span class="badge-pass">Lulus</span></td></tr>
+    <tr><td>TC-BVA-REG-08</td><td>V2 = max (13)</td><td>20</td><td>13</td><td>12</td><td>Registrasi Berhasil</td><td>Berhasil</td><td><span class="badge-pass">Lulus</span></td></tr>
+    <tr><td>TC-BVA-REG-09</td><td>V3 = min (8)</td><td>20</td><td>12</td><td>8</td><td>Registrasi Berhasil</td><td>Berhasil (Panjang >=8)</td><td><span class="badge-pass">Lulus</span></td></tr>
+    <tr><td>TC-BVA-REG-10</td><td>V3 = min+ (9)</td><td>20</td><td>12</td><td>9</td><td>Registrasi Berhasil</td><td>Berhasil</td><td><span class="badge-pass">Lulus</span></td></tr>
+    <tr><td>TC-BVA-REG-11</td><td>V3 = max- (31)</td><td>20</td><td>12</td><td>31</td><td>Registrasi Berhasil</td><td>Berhasil</td><td><span class="badge-pass">Lulus</span></td></tr>
+    <tr><td>TC-BVA-REG-12</td><td>V3 = max (32)</td><td>20</td><td>12</td><td>32</td><td>Registrasi Berhasil</td><td>Berhasil</td><td><span class="badge-pass">Lulus</span></td></tr>
+    <tr><td>TC-BVA-REG-13</td><td>Nominal Basis</td><td>20</td><td>12</td><td>12</td><td>Registrasi Berhasil</td><td>Berhasil</td><td><span class="badge-pass">Lulus</span></td></tr>
+  </tbody>
+</table>
+
+<h3>3.2 Fitur 2: FS-007 Pendaftaran Webinar (n = 2, Total = 9 Test Case)</h3>
+<p>Form webinar memiliki 2 variabel independen:</p>
+<ul>
+  <li><strong>V1 (Nama Peserta)</strong>: [1, 50] karakter. min=1, min+=2, nom=20, max-=49, max=50.</li>
+  <li><strong>V2 (No HP WhatsApp)</strong>: [9, 15] digit (Regex /^[0-9+\-\s]{9,15}$/). min=9, min+=10, nom=12, max-=14, max=15.</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID Test Case</th>
+      <th>Variasi Uji</th>
+      <th>V1 (Nama)</th>
+      <th>V2 (No HP)</th>
+      <th>Hasil yang Diharapkan</th>
+      <th>Hasil Aktual</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>TC-BVA-WEB-01</td><td>V1 = min (1)</td><td>1</td><td>12</td><td>Pendaftaran Berhasil</td><td>Pendaftaran Berhasil</td><td><span class="badge-pass">Lulus</span></td></tr>
+    <tr><td>TC-BVA-WEB-02</td><td>V1 = min+ (2)</td><td>2</td><td>12</td><td>Pendaftaran Berhasil</td><td>Pendaftaran Berhasil</td><td><span class="badge-pass">Lulus</span></td></tr>
+    <tr><td>TC-BVA-WEB-03</td><td>V1 = max- (49)</td><td>49</td><td>12</td><td>Pendaftaran Berhasil</td><td>Pendaftaran Berhasil</td><td><span class="badge-pass">Lulus</span></td></tr>
+    <tr><td>TC-BVA-WEB-04</td><td>V1 = max (50)</td><td>50</td><td>12</td><td>Pendaftaran Berhasil</td><td>Pendaftaran Berhasil</td><td><span class="badge-pass">Lulus</span></td></tr>
+    <tr><td>TC-BVA-WEB-05</td><td>V2 = min (9)</td><td>20</td><td>9</td><td>Pendaftaran Berhasil</td><td>Berhasil (Lolos regex)</td><td><span class="badge-pass">Lulus</span></td></tr>
+    <tr><td>TC-BVA-WEB-06</td><td>V2 = min+ (10)</td><td>20</td><td>10</td><td>Pendaftaran Berhasil</td><td>Pendaftaran Berhasil</td><td><span class="badge-pass">Lulus</span></td></tr>
+    <tr><td>TC-BVA-WEB-07</td><td>V2 = max- (14)</td><td>20</td><td>14</td><td>Pendaftaran Berhasil</td><td>Pendaftaran Berhasil</td><td><span class="badge-pass">Lulus</span></td></tr>
+    <tr><td>TC-BVA-WEB-08</td><td>V2 = max (15)</td><td>20</td><td>15</td><td>Pendaftaran Berhasil</td><td>Pendaftaran Berhasil</td><td><span class="badge-pass">Lulus</span></td></tr>
+    <tr><td>TC-BVA-WEB-09</td><td>Nominal Basis</td><td>20</td><td>12</td><td>Pendaftaran Berhasil</td><td>Pendaftaran Berhasil</td><td><span class="badge-pass">Lulus</span></td></tr>
+  </tbody>
+</table>
+
+<div class="page-break"></div>
+
+<h2>4. Equivalence Partitioning (EP) — Metode Weak Robust</h2>
+<p>Metode <strong>Weak Robust</strong> menguji satu partisi invalid per kasus uji, dengan variabel lain tetap bernilai valid.</p>
+
+<h3>4.1 Fitur 1: FS-002 Register Pasien (16 Test Case)</h3>
+<table>
+  <thead>
+    <tr>
+      <th>ID Test Case</th>
+      <th>Partisi yang Diuji</th>
+      <th>Nilai Data Uji Input</th>
+      <th>Expected Result</th>
+      <th>Status</th>
+      <th>Defect / Catatan</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>TC-EP-REG-01</td><td>Baseline Valid</td><td>Nama, Telp, Email, Pass, Pass2 Valid</td><td>Registrasi Berhasil</td><td><span class="badge-pass">Lulus</span></td><td>-</td></tr>
+    <tr><td>TC-EP-REG-02</td><td>P-I1 (Nama Kosong)</td><td>Nama=''</td><td>Error: 'Nama lengkap wajib diisi.'</td><td><span class="badge-pass">Lulus</span></td><td>-</td></tr>
+    <tr><td>TC-EP-REG-03</td><td>P-I2 (Nama > 50 kar)</td><td>Nama 65 karakter</td><td>Error: 'Nama maksimal 50 karakter.'</td><td><span class="badge-fail">Gagal</span></td><td><strong>INC-001</strong></td></tr>
+    <tr><td>TC-EP-REG-04</td><td>P-I3 (Telepon Kosong)</td><td>Telp=''</td><td>Error: 'Nomor telepon wajib diisi.'</td><td><span class="badge-pass">Lulus</span></td><td>-</td></tr>
+    <tr><td>TC-EP-REG-05</td><td>P-I4 (Telepon < 10 dig)</td><td>Telp='0812345' (7 digit)</td><td>Error format nomor telepon</td><td><span class="badge-pass">Lulus</span></td><td>-</td></tr>
+    <tr><td>TC-EP-REG-06</td><td>P-I5 (Telepon > 13 dig)</td><td>Telp='081234567890123' (15 digit)</td><td>Error format nomor telepon</td><td><span class="badge-pass">Lulus</span></td><td>-</td></tr>
+    <tr><td>TC-EP-REG-07</td><td>P-I6 (Telepon Huruf)</td><td>Telp='0812abcde5678'</td><td>Huruf difilter event oninput</td><td><span class="badge-pass">Lulus</span></td><td>-</td></tr>
+    <tr><td>TC-EP-REG-08</td><td>P-I7 (Email Kosong)</td><td>Email=''</td><td>Error: 'Email wajib diisi.'</td><td><span class="badge-pass">Lulus</span></td><td>-</td></tr>
+    <tr><td>TC-EP-REG-09</td><td>P-I8 (Email Tanpa @)</td><td>Email='riskamedikahub.id'</td><td>Error: 'Format email tidak valid'</td><td><span class="badge-pass">Lulus</span></td><td>-</td></tr>
+    <tr><td>TC-EP-REG-10</td><td>P-I9 (Email Duplikat)</td><td>Email='demo@medikahub.id'</td><td>Error: 'Email sudah terdaftar.'</td><td><span class="badge-pass">Lulus</span></td><td>-</td></tr>
+    <tr><td>TC-EP-REG-11</td><td>P-I10 (Pass Kosong)</td><td>Pass=''</td><td>Error: 'Password wajib diisi.'</td><td><span class="badge-pass">Lulus</span></td><td>-</td></tr>
+    <tr><td>TC-EP-REG-12</td><td>P-I11 (Pass < 8 kar)</td><td>Pass='Med@1' (5 kar)</td><td>Error: 'Password minimal 8 karakter.'</td><td><span class="badge-pass">Lulus</span></td><td>-</td></tr>
+    <tr><td>TC-EP-REG-13</td><td>P-I12 (Tanpa Kapital)</td><td>Pass='medikahub@2026'</td><td>Error: 'Minimal 1 huruf kapital.'</td><td><span class="badge-pass">Lulus</span></td><td>-</td></tr>
+    <tr><td>TC-EP-REG-14</td><td>P-I13 (Tanpa Angka)</td><td>Pass='MedikaHub@Pass'</td><td>Error: 'Minimal 1 angka.'</td><td><span class="badge-pass">Lulus</span></td><td>-</td></tr>
+    <tr><td>TC-EP-REG-15</td><td>P-I14 (Tanpa Simbol)</td><td>Pass='MedikaHub2026'</td><td>Error: 'Minimal 1 simbol.'</td><td><span class="badge-pass">Lulus</span></td><td>-</td></tr>
+    <tr><td>TC-EP-REG-16</td><td>P-I15 (Konfirmasi Beda)</td><td>Pass2='BedaPassword!1'</td><td>Error: 'Konfirmasi password tidak sama.'</td><td><span class="badge-pass">Lulus</span></td><td>-</td></tr>
+  </tbody>
+</table>
+
+<h3>4.2 Fitur 2: FS-007 Pendaftaran Webinar (10 Test Case)</h3>
+<table>
+  <thead>
+    <tr>
+      <th>ID Test Case</th>
+      <th>Partisi yang Diuji</th>
+      <th>Nilai Data Uji Input</th>
+      <th>Expected Result</th>
+      <th>Status</th>
+      <th>Defect / Catatan</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>TC-EP-WEB-01</td><td>Baseline Valid (HP Terisi)</td><td>Nama, Email, HP Terisi Valid</td><td>Pendaftaran Berhasil</td><td><span class="badge-pass">Lulus</span></td><td>-</td></tr>
+    <tr><td>TC-EP-WEB-02</td><td>Baseline Valid (HP Kosong)</td><td>Nama, Email Valid, HP=''</td><td>Pendaftaran Berhasil (HP opsional)</td><td><span class="badge-pass">Lulus</span></td><td>-</td></tr>
+    <tr><td>TC-EP-WEB-03</td><td>P-IW1 (Nama Kosong)</td><td>Nama=''</td><td>Error: 'Nama lengkap wajib diisi.'</td><td><span class="badge-pass">Lulus</span></td><td>-</td></tr>
+    <tr><td>TC-EP-WEB-04</td><td>P-IW2 (Nama > 50 kar)</td><td>Nama 60 karakter</td><td>Error: 'Nama maksimal 50 karakter.'</td><td><span class="badge-fail">Gagal</span></td><td><strong>INC-002</strong></td></tr>
+    <tr><td>TC-EP-WEB-05</td><td>P-IW3 (Email Kosong)</td><td>Email=''</td><td>Error: 'Email wajib diisi.'</td><td><span class="badge-pass">Lulus</span></td><td>-</td></tr>
+    <tr><td>TC-EP-WEB-06</td><td>P-IW4 (Email Tanpa Domain)</td><td>Email='budi.santoso@'</td><td>Error: 'Format email tidak valid.'</td><td><span class="badge-pass">Lulus</span></td><td>-</td></tr>
+    <tr><td>TC-EP-WEB-07</td><td>P-IW5 (Email Duplikat)</td><td>Email='budi@mail.com' (terdaftar)</td><td>Error: 'Email sudah terdaftar...'</td><td><span class="badge-pass">Lulus</span></td><td>-</td></tr>
+    <tr><td>TC-EP-WEB-08</td><td>P-IW6 (No HP < 9 digit)</td><td>HP='08123456' (8 digit)</td><td>Error: 'Format nomor HP tidak valid.'</td><td><span class="badge-pass">Lulus</span></td><td>-</td></tr>
+    <tr><td>TC-EP-WEB-09</td><td>P-IW7 (No HP > 15 digit)</td><td>HP='08123456789012345' (17 digit)</td><td>Error: 'Format nomor HP tidak valid.'</td><td><span class="badge-pass">Lulus</span></td><td>-</td></tr>
+    <tr><td>TC-EP-WEB-10</td><td>P-IW8 (No HP Simbol Murni)</td><td>HP='+++++++++' (9 tanda +)</td><td>Error: 'Format nomor HP tidak valid.'</td><td><span class="badge-fail">Gagal</span></td><td><strong>INC-003</strong></td></tr>
+  </tbody>
+</table>
+
+<div class="page-break"></div>
+
+<h2>5. Laporan Insiden Defect Riil (Sheet 06)</h2>
+
+<div class="card" style="border-left-color: #f59e0b;">
+  <strong>Aturan Wajib No. 5:</strong> Seluruh laporan insiden di bawah ini adalah <strong>defect riil</strong> yang diobservasi langsung saat mengeksekusi logika kode JavaScript pada berkas <code>index.html</code>. Tidak ada defect fiktif.
+</div>
+
+<h3>INC-001: Ketiadaan Validasi Batas Atas Panjang Nama pada Registrasi Akun</h3>
+<ul>
+  <li><strong>ID Fitur / Test Case:</strong> FS-002 / <code>TC-EP-REG-03</code> &nbsp;|&nbsp; <strong>Severity:</strong> Medium &nbsp;|&nbsp; <strong>Priority:</strong> Medium</li>
+  <li><strong>Deskripsi Masalah:</strong> Input nama lengkap dengan panjang 65 karakter diloloskan oleh sistem dan tersimpan ke dalam LocalStorage tanpa error.</li>
+  <li><strong>Akar Masalah:</strong> Pada fungsi <code>doRegister()</code>, validasi nama hanya memeriksa keberadaan string (<code>if (!name)</code>). Tidak ada pengecekan panjang batas atas maupun atribut <code>maxlength="50"</code> pada elemen <code>&lt;input id="regName"&gt;</code>.</li>
+  <li><strong>Solusi:</strong> Pasang atribut <code>maxlength="50"</code> pada HTML dan tambahkan validasi:
+    <pre>if (name.length > 50) {
+  err.textContent = '⚠ Nama lengkap maksimal 50 karakter.';
+  return;
+}</pre>
+  </li>
+</ul>
+
+<h3>INC-002: Ketiadaan Validasi Batas Atas Panjang Nama Peserta pada Modal Webinar</h3>
+<ul>
+  <li><strong>ID Fitur / Test Case:</strong> FS-007 / <code>TC-EP-WEB-04</code> &nbsp;|&nbsp; <strong>Severity:</strong> Medium &nbsp;|&nbsp; <strong>Priority:</strong> Medium</li>
+  <li><strong>Deskripsi Masalah:</strong> Pendaftaran webinar meloloskan nama peserta sepanjang 60 karakter tanpa peringatan error.</li>
+  <li><strong>Akar Masalah:</strong> Pada fungsi <code>submitDaftar()</code>, validasi nama hanya memeriksa <code>if (!nama)</code>.</li>
+  <li><strong>Solusi:</strong> Tambahkan validasi <code>if (nama.length > 50)</code> pada fungsi <code>submitDaftar()</code> dan pasang atribut <code>maxlength="50"</code> pada <code>#formDaftarNama</code>.</li>
+</ul>
+
+<h3>INC-003: Celah Validasi Regex Nomor HP Meloloskan String Simbol Murni Tanpa Angka</h3>
+<ul>
+  <li><strong>ID Fitur / Test Case:</strong> FS-007 / <code>TC-EP-WEB-10</code> &nbsp;|&nbsp; <strong>Severity:</strong> High &nbsp;|&nbsp; <strong>Priority:</strong> High</li>
+  <li><strong>Deskripsi Masalah:</strong> Sistem menganggap string simbol murni <code>"+++++++++"</code> (9 tanda tambah) sebagai nomor HP valid, dan data kotor (dirty data) tersimpan di storage serta spreadsheet.</li>
+  <li><strong>Akar Masalah:</strong> Regex pada <code>submitDaftar()</code> adalah <code>!/^[0-9+\-\s]{9,15}$/.test(hp)</code>. Karakter kelas <code>[0-9+\-\s]</code> memperbolehkan string yang seluruh isinya adalah simbol tanpa mewajibkan adanya digit numerik.</li>
+  <li><strong>Solusi:</strong> Ganti validasi menggunakan fungsi helper <code>isPhone(hp)</code> yang sudah ada di aplikasi:
+    <pre>if (hp && !isPhone(hp)) {
+  err.textContent = '⚠ Format nomor HP tidak valid (contoh: 0812-3456-7890).';
+  return;
+}</pre>
+  </li>
+</ul>
+
+<hr style="border:0; border-top:1px solid #cbd5e1; margin-top:30px;">
+<p style="font-size:8.5pt; color:#64748b; text-align:center;">
+  Dokumen Execution Log Modul 3 — MedikaHub Platform Informasi Kesehatan Digital<br>
+  Praktikum Pengujian Perangkat Lunak D — Universitas Muhammadiyah Malang (2026)
+</p>
+
+</body>
+</html>
