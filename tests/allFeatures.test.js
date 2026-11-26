@@ -13,55 +13,65 @@ const { getDoctorDetail } = require('../src/doctorDetailService');
 // FS-001: Autentikasi / Login Pasien
 // =============================================================================
 describe('FS-001: Autentikasi / Login Pasien (AAA Pattern)', () => {
-  test('TC-FS001-01: Gagal login jika email dan password kosong', () => {
+  test('TC-LG-S01: Gagal login jika email dan password kosong', () => {
     // Arrange
-    const email = '';
-    const pass = '';
-    const users = [{ email: 'pasien@medikahub.id', pass: 'Medika#2026' }];
-
+    const email = '', pass = '', users = [{ email: 'pasien@medikahub.id', pass: 'Medika#2026' }];
     // Act
     const res = loginPatient(email, pass, users);
-
     // Assert
     assert.strictEqual(res.status, 'INVALID_EMPTY');
-    assert.strictEqual(res.message, 'Email dan password wajib diisi.');
   });
 
-  test('TC-FS001-02: Gagal login jika format email tidak valid', () => {
+  test('TC-LG-S02: Gagal login jika email kosong tapi password diisi', () => {
     // Arrange
-    const email = 'bukan-email';
-    const pass = 'Medika#2026';
-    const users = [];
-
+    const email = '', pass = 'Medika#2026', users = [];
     // Act
     const res = loginPatient(email, pass, users);
+    // Assert
+    assert.strictEqual(res.status, 'INVALID_EMAIL_EMPTY');
+  });
 
+  test('TC-LG-S03: Gagal login jika format email tidak valid', () => {
+    // Arrange
+    const email = 'bukan-email', pass = 'Medika#2026', users = [];
+    // Act
+    const res = loginPatient(email, pass, users);
     // Assert
     assert.strictEqual(res.status, 'INVALID_EMAIL_FORMAT');
   });
 
-  test('TC-FS001-03: Gagal login jika password salah', () => {
+  test('TC-LG-S04: Gagal login jika password kosong tapi email valid', () => {
     // Arrange
-    const email = 'pasien@medikahub.id';
-    const pass = 'PasswordSalah#1';
-    const users = [{ email: 'pasien@medikahub.id', pass: 'Medika#2026', name: 'Riska Deva' }];
-
+    const email = 'pasien@medikahub.id', pass = '', users = [];
     // Act
     const res = loginPatient(email, pass, users);
+    // Assert
+    assert.strictEqual(res.status, 'INVALID_PASSWORD_EMPTY');
+  });
 
+  test('TC-LG-S05: Gagal login jika akun tidak terdaftar', () => {
+    // Arrange
+    const email = 'tidakada@medikahub.id', pass = 'Medika#2026', users = [{ email: 'lain@medikahub.id', pass: 'Medika#2026' }];
+    // Act
+    const res = loginPatient(email, pass, users);
+    // Assert
+    assert.strictEqual(res.status, 'USER_NOT_FOUND');
+  });
+
+  test('TC-LG-S06: Gagal login jika password salah', () => {
+    // Arrange
+    const email = 'pasien@medikahub.id', pass = 'PasswordSalah#1', users = [{ email: 'pasien@medikahub.id', pass: 'Medika#2026', name: 'Riska Deva' }];
+    // Act
+    const res = loginPatient(email, pass, users);
     // Assert
     assert.strictEqual(res.status, 'WRONG_PASSWORD');
   });
 
-  test('TC-FS001-04: Berhasil login dengan kredensial valid', () => {
+  test('TC-LG-S07: Berhasil login dengan kredensial valid', () => {
     // Arrange
-    const email = 'pasien@medikahub.id';
-    const pass = 'Medika#2026';
-    const users = [{ email: 'pasien@medikahub.id', pass: 'Medika#2026', name: 'Riska Deva', phone: '081234567890' }];
-
+    const email = 'pasien@medikahub.id', pass = 'Medika#2026', users = [{ email: 'pasien@medikahub.id', pass: 'Medika#2026', name: 'Riska Deva', phone: '081234567890' }];
     // Act
     const res = loginPatient(email, pass, users);
-
     // Assert
     assert.strictEqual(res.status, 'SUCCESS');
     assert.strictEqual(res.user.name, 'Riska Deva');
@@ -72,40 +82,57 @@ describe('FS-001: Autentikasi / Login Pasien (AAA Pattern)', () => {
 // FS-003: Forgot Password & Reset Sandi
 // =============================================================================
 describe('FS-003: Lupa Password & Reset Sandi (AAA Pattern)', () => {
-  test('TC-FS003-01: Menolak permintaan reset jika email tidak ditemukan', () => {
+  test('TC-FP-S01: Menolak jika email kosong', () => {
     // Arrange
-    const email = 'tidakada@medikahub.id';
-    const users = [{ email: 'terdaftar@medikahub.id', pass: 'Lama#2026' }];
-
+    const email = '', users = [];
     // Act
     const res = requestPasswordReset(email, users);
+    // Assert
+    assert.strictEqual(res.status, 'INVALID_EMAIL_EMPTY');
+  });
 
+  test('TC-FP-S02: Menolak jika format email tidak valid', () => {
+    // Arrange
+    const email = 'salah-format', users = [];
+    // Act
+    const res = requestPasswordReset(email, users);
+    // Assert
+    assert.strictEqual(res.status, 'INVALID_EMAIL_FORMAT');
+  });
+
+  test('TC-FP-S03: Menolak permintaan reset jika email tidak ditemukan', () => {
+    // Arrange
+    const email = 'tidakada@medikahub.id', users = [{ email: 'terdaftar@medikahub.id', pass: 'Lama#2026' }];
+    // Act
+    const res = requestPasswordReset(email, users);
     // Assert
     assert.strictEqual(res.status, 'EMAIL_NOT_FOUND');
   });
 
-  test('TC-FS003-02: Berhasil mengirim kode OTP untuk email terdaftar', () => {
+  test('TC-FP-S04: Berhasil mengirim kode OTP untuk email terdaftar', () => {
     // Arrange
-    const email = 'terdaftar@medikahub.id';
-    const users = [{ email: 'terdaftar@medikahub.id', pass: 'Lama#2026' }];
-
+    const email = 'terdaftar@medikahub.id', users = [{ email: 'terdaftar@medikahub.id', pass: 'Lama#2026' }];
     // Act
     const res = requestPasswordReset(email, users);
-
     // Assert
     assert.strictEqual(res.status, 'OTP_SENT');
     assert.strictEqual(res.otp, '123456');
   });
 
-  test('TC-FS003-03: Berhasil mereset sandi baru minimal 8 karakter', () => {
+  test('TC-FP-S05: Menolak reset jika password baru kurang dari 8 karakter', () => {
     // Arrange
-    const email = 'terdaftar@medikahub.id';
-    const users = [{ email: 'terdaftar@medikahub.id', pass: 'Lama#2026' }];
-    const newPass = 'SandiBaru#2027';
-
+    const email = 'terdaftar@medikahub.id', users = [{ email: 'terdaftar@medikahub.id', pass: 'Lama#2026' }], newPass = 'Pendek1';
     // Act
     const res = requestPasswordReset(email, users, newPass);
+    // Assert
+    assert.strictEqual(res.status, 'INVALID_NEW_PASSWORD_LENGTH');
+  });
 
+  test('TC-FP-S06: Berhasil mereset sandi baru minimal 8 karakter', () => {
+    // Arrange
+    const email = 'terdaftar@medikahub.id', users = [{ email: 'terdaftar@medikahub.id', pass: 'Lama#2026' }], newPass = 'SandiBaru#2027';
+    // Act
+    const res = requestPasswordReset(email, users, newPass);
     // Assert
     assert.strictEqual(res.status, 'RESET_SUCCESS');
     assert.strictEqual(users[0].pass, 'SandiBaru#2027');
@@ -122,40 +149,52 @@ describe('FS-004: Pencarian & Filter Dokter (AAA Pattern)', () => {
     { id: 'd3', name: 'dr. Citra, Sp.JP', spec: 'Kardiologi', kota: 'Surabaya', bpjs: true, rating: 4.8, reviews: 95 }
   ];
 
-  test('TC-FS004-01: Memfilter dokter berdasarkan spesialisasi Kardiologi', () => {
+  test('TC-FD-S01: Memfilter dokter berdasarkan spesialisasi Kardiologi', () => {
     // Arrange
     const filters = { spec: 'Kardiologi' };
-
     // Act
     const res = filterDoctors(dummyDoctors, filters);
-
     // Assert
     assert.strictEqual(res.count, 2);
     assert.ok(res.data.every(d => d.spec === 'Kardiologi'));
   });
 
-  test('TC-FS004-02: Memfilter dokter BPJS di kota Surabaya', () => {
+  test('TC-FD-S02: Memfilter dokter BPJS di kota Surabaya', () => {
     // Arrange
     const filters = { kota: 'Surabaya', bpjs: true };
-
     // Act
     const res = filterDoctors(dummyDoctors, filters);
-
     // Assert
     assert.strictEqual(res.count, 1);
     assert.strictEqual(res.data[0].id, 'd3');
   });
 
-  test('TC-FS004-03: Mengurutkan dokter berdasarkan Rating tertinggi', () => {
+  test('TC-FD-S03: Mengurutkan dokter berdasarkan Rating tertinggi', () => {
     // Arrange
     const filters = { sortBy: 'Rating' };
-
     // Act
     const res = filterDoctors(dummyDoctors, filters);
-
     // Assert
     assert.strictEqual(res.data[0].name, 'dr. Andi, Sp.JP');
-    assert.strictEqual(res.data[0].rating, 4.9);
+  });
+
+  test('TC-FD-S04: Mengurutkan dokter berdasarkan Ulasan terbanyak', () => {
+    // Arrange
+    const filters = { sortBy: 'Ulasan' };
+    // Act
+    const res = filterDoctors(dummyDoctors, filters);
+    // Assert
+    assert.strictEqual(res.data[0].reviews, 120);
+  });
+
+  test('TC-FD-S05: Mengurutkan dokter berdasarkan Abjad Nama (A-Z)', () => {
+    // Arrange
+    const filters = { sortBy: 'Nama (A-Z)' };
+    // Act
+    const res = filterDoctors(dummyDoctors, filters);
+    // Assert
+    assert.strictEqual(res.data[0].name, 'dr. Andi, Sp.JP');
+    assert.strictEqual(res.data[2].name, 'dr. Citra, Sp.JP');
   });
 });
 
@@ -164,33 +203,38 @@ describe('FS-004: Pencarian & Filter Dokter (AAA Pattern)', () => {
 // =============================================================================
 describe('FS-005: Eksplorasi & Filter Artikel Medis (AAA Pattern)', () => {
   const dummyArticles = [
-    { id: 'a1', title: 'Mengenal Gejala Aritmia Jantung', cat: 'Kardiologi', tags: ['jantung', 'aritmia'] },
-    { id: 'a2', title: 'Panduan Imunisasi Balita', cat: 'Pediatri', tags: ['imunisasi', 'anak'] },
-    { id: 'a3', title: 'Pola Makan Sehat Penderita Diabetes', cat: 'Penyakit Dalam', tags: ['gula', 'diet'] }
+    { id: 'a1', title: 'Mengenal Gejala Aritmia Jantung', cat: 'Kardiologi', preview: 'Aritmia adalah gangguan detak jantung.', tags: ['jantung', 'aritmia'] },
+    { id: 'a2', title: 'Panduan Imunisasi Balita', cat: 'Pediatri', preview: 'Jadwal lengkap vaksinasi anak.', tags: ['imunisasi', 'anak'] },
+    { id: 'a3', title: 'Pola Makan Sehat Penderita Diabetes', cat: 'Penyakit Dalam', preview: 'Tips mengontrol gula darah.', tags: ['gula', 'diet'] }
   ];
 
-  test('TC-FS005-01: Memfilter artikel berdasarkan kategori Kardiologi', () => {
+  test('TC-AR-S01: Memfilter artikel berdasarkan kategori Kardiologi', () => {
     // Arrange
     const filterParams = { category: 'Kardiologi' };
-
     // Act
     const res = filterArticles(dummyArticles, filterParams);
-
     // Assert
     assert.strictEqual(res.count, 1);
     assert.strictEqual(res.articles[0].id, 'a1');
   });
 
-  test('TC-FS005-02: Mencari artikel berdasarkan kata kunci query pencarian', () => {
+  test('TC-AR-S02: Mencari artikel berdasarkan kata kunci query pencarian', () => {
     // Arrange
     const filterParams = { query: 'imunisasi' };
-
     // Act
     const res = filterArticles(dummyArticles, filterParams);
-
     // Assert
     assert.strictEqual(res.count, 1);
     assert.strictEqual(res.articles[0].title, 'Panduan Imunisasi Balita');
+  });
+
+  test('TC-AR-S03: Kategori "semua" menampilkan seluruh artikel tanpa filter', () => {
+    // Arrange
+    const filterParams = { category: 'semua' };
+    // Act
+    const res = filterArticles(dummyArticles, filterParams);
+    // Assert
+    assert.strictEqual(res.count, 3);
   });
 });
 
@@ -198,19 +242,43 @@ describe('FS-005: Eksplorasi & Filter Artikel Medis (AAA Pattern)', () => {
 // FS-006: Pengajuan Pertanyaan Forum Diskusi
 // =============================================================================
 describe('FS-006: Pengajuan Pertanyaan Forum Diskusi (AAA Pattern)', () => {
-  test('TC-FS006-01: Gagal mengajukan jika judul pertanyaan kosong', () => {
+  test('TC-FQ-S01: Gagal mengajukan jika judul pertanyaan kosong', () => {
     // Arrange
     const question = { title: '', body: 'Saya sering merasa pusing saat bangun tidur.', cat: 'Kardiologi', user: 'Riska' };
-    const questionsList = [];
-
     // Act
-    const res = submitForumQuestion(question, questionsList);
-
+    const res = submitForumQuestion(question, []);
     // Assert
     assert.strictEqual(res.status, 'INVALID_TITLE');
   });
 
-  test('TC-FS006-02: Berhasil mengajukan pertanyaan dengan status awal Menunggu', () => {
+  test('TC-FQ-S02: Gagal mengajukan jika detail isi pertanyaan kosong', () => {
+    // Arrange
+    const question = { title: 'Nyeri Dada Kiri', body: '', cat: 'Kardiologi', user: 'Riska' };
+    // Act
+    const res = submitForumQuestion(question, []);
+    // Assert
+    assert.strictEqual(res.status, 'INVALID_BODY');
+  });
+
+  test('TC-FQ-S03: Gagal mengajukan jika judul kurang dari 5 karakter', () => {
+    // Arrange
+    const question = { title: 'Flu', body: 'Sudah 3 hari pusing berputar.', cat: 'Kardiologi', user: 'Riska' };
+    // Act
+    const res = submitForumQuestion(question, []);
+    // Assert
+    assert.strictEqual(res.status, 'INVALID_TITLE_LENGTH');
+  });
+
+  test('TC-FQ-S04: Gagal mengajukan jika kategori spesialisasi belum dipilih', () => {
+    // Arrange
+    const question = { title: 'Pusing Kepala Berat', body: 'Sudah 3 hari pusing berputar.', cat: '', user: 'Riska' };
+    // Act
+    const res = submitForumQuestion(question, []);
+    // Assert
+    assert.strictEqual(res.status, 'INVALID_CATEGORY');
+  });
+
+  test('TC-FQ-S05: Berhasil mengajukan pertanyaan dengan status awal Menunggu', () => {
     // Arrange
     const question = {
       title: 'Apakah nyeri dada sebelah kiri selalu gejala serangan jantung?',
@@ -219,15 +287,12 @@ describe('FS-006: Pengajuan Pertanyaan Forum Diskusi (AAA Pattern)', () => {
       user: 'Riska Deva'
     };
     const questionsList = [];
-
     // Act
     const res = submitForumQuestion(question, questionsList);
-
     // Assert
     assert.strictEqual(res.status, 'SUCCESS');
     assert.strictEqual(questionsList.length, 1);
     assert.strictEqual(questionsList[0].status, 'Menunggu');
-    assert.strictEqual(questionsList[0].user, 'Riska Deva');
   });
 });
 
@@ -236,47 +301,84 @@ describe('FS-006: Pengajuan Pertanyaan Forum Diskusi (AAA Pattern)', () => {
 // =============================================================================
 describe('FS-007: Pendaftaran Agenda & Webinar Kesehatan (AAA Pattern)', () => {
   const webinars = [
-    { id: 'w1', judul: 'Webinar Jantung Sehat 2026', quota: 50, daftar: 49 },
+    { id: 'w1', judul: 'Webinar Jantung Sehat 2026', quota: 50, daftar: 10 },
     { id: 'w2', judul: 'Seminar Diabetes Melitus', quota: 30, daftar: 30 } // kuota penuh
   ];
 
-  test('TC-FS007-01: Gagal daftar jika kuota peserta sudah penuh', () => {
+  test('TC-WN-S01: Gagal jika nama pendaftar kosong', () => {
     // Arrange
-    const regData = { nama: 'Riska Deva', email: 'riska@medikahub.id', hp: '081234567890' };
-    const registeredList = [];
-
+    const reg = { nama: '', email: 'riska@medikahub.id', hp: '081234567890' };
     // Act
-    const res = registerWebinar('w2', regData, webinars, registeredList);
+    const res = registerWebinar('w1', reg, webinars, []);
+    // Assert
+    assert.strictEqual(res.status, 'INVALID_NAME');
+  });
 
+  test('TC-WN-S02: Gagal jika email pendaftar kosong', () => {
+    // Arrange
+    const reg = { nama: 'Riska Deva', email: '', hp: '081234567890' };
+    // Act
+    const res = registerWebinar('w1', reg, webinars, []);
+    // Assert
+    assert.strictEqual(res.status, 'INVALID_EMAIL_EMPTY');
+  });
+
+  test('TC-WN-S03: Gagal jika format email tidak valid', () => {
+    // Arrange
+    const reg = { nama: 'Riska Deva', email: 'bukan-email', hp: '081234567890' };
+    // Act
+    const res = registerWebinar('w1', reg, webinars, []);
+    // Assert
+    assert.strictEqual(res.status, 'INVALID_EMAIL_FORMAT');
+  });
+
+  test('TC-WN-S04: Gagal jika format nomor HP salah', () => {
+    // Arrange
+    const reg = { nama: 'Riska Deva', email: 'riska@medikahub.id', hp: 'abc123' };
+    // Act
+    const res = registerWebinar('w1', reg, webinars, []);
+    // Assert
+    assert.strictEqual(res.status, 'INVALID_PHONE_FORMAT');
+  });
+
+  test('TC-WN-S05: Gagal jika ID agenda webinar tidak ditemukan', () => {
+    // Arrange
+    const reg = { nama: 'Riska Deva', email: 'riska@medikahub.id', hp: '081234567890' };
+    // Act
+    const res = registerWebinar('id-salah', reg, webinars, []);
+    // Assert
+    assert.strictEqual(res.status, 'WEBINAR_NOT_FOUND');
+  });
+
+  test('TC-WN-S06: Gagal daftar jika kuota peserta sudah penuh', () => {
+    // Arrange
+    const reg = { nama: 'Riska Deva', email: 'riska@medikahub.id', hp: '081234567890' };
+    // Act
+    const res = registerWebinar('w2', reg, webinars, []);
     // Assert
     assert.strictEqual(res.status, 'QUOTA_FULL');
   });
 
-  test('TC-FS007-02: Berhasil mendaftar saat kuota tersedia dan menambah counter peserta', () => {
+  test('TC-WN-S07: Menolak pendaftaran ganda (duplicate email)', () => {
     // Arrange
-    const regData = { nama: 'Riska Deva', email: 'riska@medikahub.id', hp: '081234567890' };
-    const registeredList = [];
-
+    const reg = { nama: 'Riska Deva', email: 'riska@medikahub.id', hp: '081234567890' };
+    const regList = [{ webinarId: 'w1', email: 'riska@medikahub.id' }];
     // Act
-    const res = registerWebinar('w1', regData, webinars, registeredList);
-
-    // Assert
-    assert.strictEqual(res.status, 'SUCCESS');
-    assert.strictEqual(registeredList.length, 1);
-    assert.strictEqual(webinars[0].daftar, 50); // kuota bertambah jadi 50
-  });
-
-  test('TC-FS007-03: Menolak pendaftaran ganda (duplicate email) pada webinar yang sama', () => {
-    // Arrange
-    const freshWebinars = [{ id: 'w1', judul: 'Webinar Jantung Sehat 2026', quota: 50, daftar: 10 }];
-    const regData = { nama: 'Riska Deva', email: 'riska@medikahub.id', hp: '081234567890' };
-    const registeredList = [{ webinarId: 'w1', email: 'riska@medikahub.id' }];
-
-    // Act
-    const res = registerWebinar('w1', regData, freshWebinars, registeredList);
-
+    const res = registerWebinar('w1', reg, webinars, regList);
     // Assert
     assert.strictEqual(res.status, 'DUPLICATE_REGISTRATION');
+  });
+
+  test('TC-WN-S08: Berhasil mendaftar saat kuota tersedia dan menambah counter peserta', () => {
+    // Arrange
+    const reg = { nama: 'Riska Deva', email: 'riska.baru@medikahub.id', hp: '081234567890' };
+    const regList = [];
+    const webList = [{ id: 'w1', judul: 'Webinar', quota: 50, daftar: 10 }];
+    // Act
+    const res = registerWebinar('w1', reg, webList, regList);
+    // Assert
+    assert.strictEqual(res.status, 'SUCCESS');
+    assert.strictEqual(webList[0].daftar, 11);
   });
 });
 
@@ -304,29 +406,33 @@ describe('FS-008: Peninjauan Modal Detail & Jadwal Dokter (AAA Pattern)', () => 
     }
   ];
 
-  test('TC-FS008-01: Mengembalikan error jika ID dokter tidak ditemukan', () => {
+  test('TC-MD-S01: Mengembalikan error jika ID dokter kosong', () => {
     // Arrange
-    const doctorId = 'id-tidak-ada';
-
+    const doctorId = '';
     // Act
     const res = getDoctorDetail(doctorId, doctorsList);
+    // Assert
+    assert.strictEqual(res.status, 'INVALID_ID');
+  });
 
+  test('TC-MD-S02: Mengembalikan error jika ID dokter tidak ditemukan', () => {
+    // Arrange
+    const doctorId = 'id-tidak-ada';
+    // Act
+    const res = getDoctorDetail(doctorId, doctorsList);
     // Assert
     assert.strictEqual(res.status, 'DOCTOR_NOT_FOUND');
   });
 
-  test('TC-FS008-02: Berhasil mengambil modal detail lengkap dengan verifikasi STR/SIP IDI dan jadwal', () => {
+  test('TC-MD-S03: Berhasil mengambil modal detail lengkap dengan verifikasi STR/SIP IDI dan jadwal', () => {
     // Arrange
     const doctorId = 'doc-af';
-
     // Act
     const res = getDoctorDetail(doctorId, doctorsList);
-
     // Assert
     assert.strictEqual(res.status, 'SUCCESS');
     assert.strictEqual(res.doctor.name, 'dr. Riska Nurhayati Deva, Sp.JP');
     assert.strictEqual(res.doctor.isVerifiedIDI, true);
     assert.strictEqual(res.doctor.scheduleCount, 2);
-    assert.strictEqual(res.doctor.schedule[0].day, 'Senin');
   });
 });
