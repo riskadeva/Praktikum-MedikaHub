@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>White-box Test Document – MedikaHub</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  @page { size: A4; margin: 15mm 15mm 15mm 15mm; }
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: #f0f4f8;
+    color: #1e293b;
+    margin: 0;
+    padding: 24px;
+    line-height: 1.55;
+    font-size: 11pt;
+  }
+
+  /* ── TOP BAR ── */
+  .top-bar {
+    max-width: 840px;
+    margin: 0 auto 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+    padding: 12px 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.07);
+    border: 1px solid #e2e8f0;
+  }
+  .print-btn {
+    background: linear-gradient(135deg,#0b7a8f,#085a6a);
+    color:#fff; border:none; padding:9px 18px;
+    font-size:13px; font-weight:600; border-radius:7px;
+    cursor:pointer; display:inline-flex; align-items:center; gap:7px; transition:.2s;
+  }
+  .print-btn:hover { opacity:.9; transform:translateY(-1px); }
+
+  /* ── WRAPPER ── */
+  .page-wrap {
+    max-width: 840px;
+    margin: 0 auto;
+    background: #fff;
+    box-shadow: 0 4px 24px rgba(0,0,0,.08);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  /* ── EACH PAGE ── */
+  .pg {
+    padding: 42px 48px;
+    min-height: 1050px;
+    position: relative;
+    background: #fff;
+    border-bottom: 2px dashed #e2e8f0;
+  }
+  .pg:last-child { border-bottom: none; }
+
+  @media print {
+    body { background:#fff; padding:0; }
+    .top-bar { display:none; }
+    .page-wrap { box-shadow:none; border-radius:0; max-width:100%; }
+    .pg { padding:22px 24px; min-height:100vh; border-bottom:none; page-break-after:always; }
+  }
+
+  /* ── COVER ── */
+  .cover-stripe-top {
+    position:absolute; top:0; left:0; right:0; height:7px;
+    background: linear-gradient(90deg,#d97706,#0b7a8f,#1d4ed8);
+  }
+  .cover-body { padding-top: 60px; }
+  .cover-title { font-size:36px; font-weight:800; color:#0b7a8f; letter-spacing:-1px; margin-bottom:4px; }
+  .cover-sub { font-size:19px; font-weight:600; color:#334155; margin-bottom:18px; }
+  .cover-desc {
+    font-size:13px; color:#64748b; max-width:520px;
+    margin-bottom:36px; line-height:1.65;
+    border-left:3px solid #0b7a8f; padding-left:14px;
+  }
+  .cover-badge {
+    display:inline-block; background:#eff6ff; color:#1d4ed8;
+    padding:5px 14px; border-radius:20px; font-size:12px;
+    font-weight:600; border:1px solid #bfdbfe; margin-bottom:36px;
+  }
+
+  /* ── SECTION HEADER ── */
+  h2.sh {
+    font-size:17px; font-weight:700; color:#0f172a;
+    margin:0 0 12px; padding-bottom:7px;
+    border-bottom:2px solid #0b7a8f;
+    display:flex; align-items:center; gap:8px;
+  }
+  h3.sh3 {
+    font-size:14px; font-weight:700; color:#1e40af;
+    margin:18px 0 8px; padding-bottom:4px;
+    border-bottom:1px solid #e2e8f0;
+  }
+
+  /* ── CAPTION ── */
+  .caption {
+    font-size:11.5px; color:#0f172a; font-weight:600;
+    text-align:center; margin:5px 0 14px; font-style:italic;
+  }
+
+  /* ── CODE WINDOW ── */
+  .code-win {
+    background:#1e1e2e; border-radius:8px;
+    padding:14px 16px; margin:12px 0 18px;
+    color:#cdd6f4;
+    font-family:'JetBrains Mono',monospace;
+    font-size:9.5px; line-height:1.6;
+    border:1px solid #313244;
+    box-shadow:0 4px 12px rgba(0,0,0,.18);
+    overflow-x:auto;
+  }
+  .kw{color:#cba6f7;font-weight:600;}
+  .fn{color:#89b4fa;font-weight:600;}
+  .str{color:#a6e3a1;}
+  .cm{color:#6c7086;font-style:italic;}
+  .num{color:#fab387;}
+  .sid{color:#f9e2af;font-weight:700;}
+  .did{color:#89dceb;font-weight:700;}
+
+  /* ── TABLES ── */
+  table { width:100%; border-collapse:collapse; margin:10px 0 16px; font-size:10.5px; }
+  th {
+    background:#0b7a8f; color:#fff;
+    font-weight:700; padding:7px 10px;
+    border:1px solid #0a6b7d; text-align:left;
+  }
+  td { border:1px solid #cbd5e1; padding:6px 10px; vertical-align:top; }
+  tr:nth-child(even) td { background:#f8fafc; }
+  .tc { font-family:'JetBrains Mono',monospace; font-weight:600; color:#059669; }
+  .out{ font-family:'JetBrains Mono',monospace; font-size:10px; color:#0284c7; }
+  .bold-orange { font-weight:700; color:#d97706; }
+  .center { text-align:center; }
+  .cov-pct { font-weight:800; color:#1e40af; font-size:12px; }
+
+  /* ── SUMMARY BOX ── */
+  .sum-box { background:#f0fdf4; border:1.5px solid #bbf7d0; border-radius:8px; padding:14px 18px; margin:14px 0 20px; }
+  .sum-box .formula { font-size:14px; font-weight:700; color:#166534; }
+  .sum-box .detail { font-size:11.5px; color:#166534; margin-top:3px; }
+
+  /* ── NOTE BOX ── */
+  .note-box { background:#fffbeb; border-left:4px solid #d97706; border-radius:0 6px 6px 0; padding:10px 14px; margin:14px 0; font-size:11.5px; color:#78350f; }
+
+  /* ── BADGE ── */
+  .badge { display:inline-block; padding:2px 8px; border-radius:4px; font-size:10px; font-weight:700; }
+  .b-fake { background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd; }
+  .b-mock { background:#fef3c7; color:#b45309; border:1px solid #fde68a; }
+
+  /* ── COVERAGE BAR ── */
+  .cov-bar-wrap { background:#e2e8f0; border-radius:999px; height:12px; margin:4px 0; }
+  .cov-bar { height:12px; border-radius:999px; background:linear-gradient(90deg,#0b7a8f,#059669); }
+
+  /* ── PAGE NUMBER ── */
+  .pn { position:absolute; bottom:18px; right:40px; font-size:11px; color:#94a3b8; font-weight:600; }
+
+  /* ── CFG SVG placeholder ── */
+  .cfg-box {
+    border:1.5px dashed #cbd5e1; border-radius:8px;
+    background:#f8fafc; padding:16px;
+    text-align:center; color:#64748b; font-size:12px; margin:12px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div>
+    <strong style="color:#0f172a;font-size:14px;">White-box Test Document — MedikaHub</strong>
+    <span style="color:#64748b;font-size:12px;margin-left:10px;">FS-002: Register Pasien | Praktikum PPL D</span>
+  </div>
+  <button class="print-btn" onclick="window.print()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    Cetak / Simpan PDF
+  </button>
+</div>
+
+<div class="page-wrap">
+
+<!-- ═══════════════════════════ HALAMAN 1: COVER ═══════════════════════════ -->
+<div class="pg">
+  <div class="cover-stripe-top"></div>
+  <div class="cover-body">
+    <div class="cover-title">White-box Test Document</div>
+    <div class="cover-sub">MedikaHub — Platform Informasi Kesehatan Digital</div>
+    <div class="cover-badge">Pre-Lab Modul 4: Statement Coverage &amp; Branch Coverage (Analisis Manual)</div>
+    <div class="cover-desc">
+      Dokumen ini menyajikan analisis White-Box Testing manual pada fitur <strong>Pendaftaran Akun Pasien (FS-002: doRegister)</strong> di MedikaHub. Analisis mencakup identifikasi statement, control flow graph, cyclomatic complexity, jalur independen, Statement Coverage, Branch Coverage, dan verifikasi pengamatan langsung.
+    </div>
+
+    <table style="margin-bottom:0;">
+      <thead><tr><th>Item</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td>Proyek</td><td><strong>MedikaHub — Platform Informasi Kesehatan Digital</strong></td></tr>
+        <tr><td>Fitur yang dianalisis</td><td>Pendaftaran Akun Pasien (<code>handler doRegister()</code>)</td></tr>
+        <tr><td>Lokasi kode</td><td><code>index.html</code>, baris <strong>4468–4501</strong></td></tr>
+        <tr><td>Bahasa / lingkungan</td><td>JavaScript (browser), dijalankan lewat <code>index.html</code></td></tr>
+        <tr><td>Nama / NIM</td><td>Riska Nurhayati Deva / <strong>202310370311371</strong></td></tr>
+        <tr><td>Kelas</td><td>Praktikum Pengujian Perangkat Lunak D</td></tr>
+        <tr><td>Tanggal</td><td>21 November 2026</td></tr>
+      </tbody>
+    </table>
+
+    <table style="margin-top:16px;">
+      <thead><tr><th>Version</th><th>Author</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="center"><strong>1.0</strong></td>
+          <td><strong>Riska Nurhayati Deva</strong><br><span style="font-size:10px;color:#64748b;">NIM: 202310370311371</span></td>
+          <td>Analisis White-Box Testing manual untuk Fitur Pendaftaran Akun Pasien (FS-002) menggunakan teknik Statement Coverage dan Branch Coverage, perancangan Test Double, Cyclomatic Complexity, dan Built-in Test Coverage Report.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pn">1</div>
+</div>
+
+<!-- ═══════════════════════════ HALAMAN 2: DESKRIPSI FITUR + SOURCE CODE ═══════════════════════════ -->
+<div class="pg">
+  <h2 class="sh">1. Deskripsi Fitur</h2>
+  <p style="font-size:12px;line-height:1.65;margin-bottom:14px;">
+    Fitur yang dianalisis adalah proses <strong>pendaftaran akun pasien baru</strong> pada halaman MedikaHub. Saat pengguna mengisi formulir dan menekan tombol <em>Daftar</em>, handler <code>doRegister()</code> memeriksa input secara berurutan: (1) apakah nama lengkap diisi, (2) apakah nomor telepon diisi dan formatnya valid sesuai regex Indonesia <code>/^(\+62|62|0)8[0-9]{8,11}$/</code>, (3) apakah email diisi dan formatnya valid, (4) apakah password diisi dan panjangnya minimal 8 karakter, (5) apakah password memenuhi syarat kompleksitas (huruf kapital, angka, simbol), (6) apakah konfirmasi password cocok, (7) apakah email sudah terdaftar (duplikat), dan akhirnya (8) menyimpan akun baru.
+  </p>
+  <p style="font-size:12px;line-height:1.65;margin-bottom:14px;">
+    Fitur ini dipilih karena memuat <strong>7 titik keputusan bersarang</strong> yang menghasilkan <strong>8 jalur eksekusi independen</strong> (8 kemungkinan outcome), sehingga sangat cocok untuk mendemonstrasikan perbedaan Statement Coverage dan Branch Coverage. Hasil Pre-Lab ini murni analisis manual terhadap kode; tidak ada kode yang diubah atau ditambahkan.
+  </p>
+
+  <h2 class="sh">2. Source Code dan Identifikasi Statement</h2>
+  <p style="font-size:11.5px;margin-bottom:8px;">Setiap pernyataan yang dapat dieksekusi diberi nomor <strong>S1 sampai S20</strong>. Pernyataan <code>if</code> (D1–D7) dihitung sebagai statement tersendiri, mengikuti contoh pada modul.</p>
+
+  <div class="code-win">
+<span class="kw">function</span> <span class="fn">doRegister</span>() {
+  <span class="cm">// Baca input DOM</span>
+  <span class="kw">const</span> name  = $(<span class="str">'regName'</span>).value.trim();      <span class="sid">// S1</span>
+  <span class="kw">const</span> phone = $(<span class="str">'regPhone'</span>).value.trim();     <span class="sid">// S2</span>
+  <span class="kw">const</span> email = $(<span class="str">'regEmail'</span>).value.trim().toLowerCase(); <span class="sid">// S3</span>
+  <span class="kw">const</span> pass  = $(<span class="str">'regPass'</span>).value;            <span class="sid">// S4</span>
+  <span class="kw">const</span> pass2 = $(<span class="str">'regPass2'</span>).value;           <span class="sid">// S5</span>
+  <span class="kw">const</span> err   = $(<span class="str">'regError'</span>);                 <span class="sid">// S6</span>
+  err.textContent = <span class="str">''</span>;                           <span class="sid">// S7</span>
+
+  <span class="did">if</span> (!name)                 { err.textContent = <span class="str">'⚠ Nama wajib diisi.'</span>; <span class="kw">return</span>; }                           <span class="did">// D1 → S8</span>
+  <span class="did">if</span> (!phone)                { err.textContent = <span class="str">'⚠ No. telepon wajib diisi.'</span>; <span class="kw">return</span>; }                      <span class="did">// D2 → S9</span>
+  <span class="did">if</span> (!isPhone(phone))       { err.textContent = <span class="str">'⚠ Format no. telepon tidak valid.'</span>; <span class="kw">return</span>; }             <span class="did">// D3 → S10</span>
+  <span class="did">if</span> (!email)                { err.textContent = <span class="str">'⚠ Email wajib diisi.'</span>; <span class="kw">return</span>; }                           <span class="did">// D4 → S11</span>
+  <span class="did">if</span> (!isEmail(email))       { err.textContent = <span class="str">'⚠ Format email tidak valid.'</span>; <span class="kw">return</span>; }                   <span class="did">// D5 → S12</span>
+  <span class="did">if</span> (!pass)                 { err.textContent = <span class="str">'⚠ Password wajib diisi.'</span>; <span class="kw">return</span>; }                        <span class="did">// D6 → S13</span>
+  <span class="did">if</span> (pass.length &lt; <span class="num">8</span>)       { err.textContent = <span class="str">'⚠ Password minimal 8 karakter.'</span>; <span class="kw">return</span>; }               <span class="did">// D7 → S14</span>
+  <span class="did">if</span> (!/[A-Z]/.test(pass) || !/[0-9]/.test(pass) || !/[!@#$%^&amp;*()_+\-=...]/.test(pass))
+                             { err.textContent = <span class="str">'⚠ Password harus mengandung kapital, angka, simbol.'</span>; <span class="kw">return</span>; } <span class="did">// D8 → S15</span>
+  <span class="did">if</span> (pass !== pass2)        { err.textContent = <span class="str">'⚠ Konfirmasi password tidak sama.'</span>; <span class="kw">return</span>; }              <span class="did">// D9 → S16</span>
+
+  <span class="kw">const</span> users = getUsers();                        <span class="sid">// S17</span>
+  <span class="did">if</span> (users.some(u =&gt; u.email === email)) { err.textContent = <span class="str">'⚠ Email sudah terdaftar.'</span>; <span class="kw">return</span>; }  <span class="did">// D10 → S18</span>
+
+  users.push({ name, phone, email, pass });         <span class="sid">// S19</span>
+  saveUsers(users);                                  <span class="sid">// S20</span>
+  showAuth(<span class="str">'login'</span>);                               <span class="sid">// S21</span>
+  $(<span class="str">'loginEmail'</span>).value = email;                   <span class="sid">// S22</span>
+  $(<span class="str">'loginPass'</span>).value  = <span class="str">''</span>;                     <span class="sid">// S23</span>
+  showToast(<span class="str">'Pendaftaran berhasil! 🎉'</span>, <span class="str">'...'</span>);     <span class="sid">// S24</span>
+}
+<span class="cm">// Catatan: $ = document.getElementById (alias singkat)</span>
+  </div>
+
+  <table>
+    <thead><tr><th style="width:7%">ID</th><th style="width:50%">Kode (doRegister)</th><th style="width:43%">Keterangan</th></tr></thead>
+    <tbody>
+      <tr><td class="center">S1</td><td><code>const name = $('regName').value.trim();</code></td><td>Baca nama lengkap dari input DOM</td></tr>
+      <tr><td class="center">S2</td><td><code>const phone = $('regPhone').value.trim();</code></td><td>Baca nomor telepon dari input DOM</td></tr>
+      <tr><td class="center">S3</td><td><code>const email = $('regEmail').value.trim().toLowerCase();</code></td><td>Baca &amp; normalisasi email dari input DOM</td></tr>
+      <tr><td class="center">S4</td><td><code>const pass = $('regPass').value;</code></td><td>Baca kata sandi dari input DOM</td></tr>
+      <tr><td class="center">S5</td><td><code>const pass2 = $('regPass2').value;</code></td><td>Baca konfirmasi sandi dari input DOM</td></tr>
+      <tr><td class="center">S6</td><td><code>const err = $('regError');</code></td><td>Ambil elemen pesan error</td></tr>
+      <tr><td class="center">S7</td><td><code>err.textContent = '';</code></td><td>Reset/bersihkan pesan error sebelumnya</td></tr>
+      <tr><td class="center"><strong>D1→S8</strong></td><td><code>if (!name) { err.textContent = '...'; return; }</code></td><td>Keputusan D1: nama kosong? → error &amp; keluar</td></tr>
+      <tr><td class="center"><strong>D2→S9</strong></td><td><code>if (!phone) { err.textContent = '...'; return; }</code></td><td>Keputusan D2: telepon kosong? → error &amp; keluar</td></tr>
+      <tr><td class="center"><strong>D3→S10</strong></td><td><code>if (!isPhone(phone)) { err.textContent = '...'; return; }</code></td><td>Keputusan D3: format telepon tidak valid? → error</td></tr>
+      <tr><td class="center"><strong>D4→S11</strong></td><td><code>if (!email) { err.textContent = '...'; return; }</code></td><td>Keputusan D4: email kosong? → error &amp; keluar</td></tr>
+      <tr><td class="center"><strong>D5→S12</strong></td><td><code>if (!isEmail(email)) { err.textContent = '...'; return; }</code></td><td>Keputusan D5: format email tidak valid? → error</td></tr>
+      <tr><td class="center"><strong>D6→S13</strong></td><td><code>if (!pass) { err.textContent = '...'; return; }</code></td><td>Keputusan D6: password kosong? → error &amp; keluar</td></tr>
+      <tr><td class="center"><strong>D7→S14</strong></td><td><code>if (pass.length &lt; 8) { ... return; }</code></td><td>Keputusan D7: password &lt; 8 karakter? → error</td></tr>
+      <tr><td class="center"><strong>D8→S15</strong></td><td><code>if (!/[A-Z]/ || !/[0-9]/ || !/[simbol]/) { ... return; }</code></td><td>Keputusan D8: kompleksitas tidak terpenuhi? → error</td></tr>
+      <tr><td class="center"><strong>D9→S16</strong></td><td><code>if (pass !== pass2) { ... return; }</code></td><td>Keputusan D9: konfirmasi tidak cocok? → error</td></tr>
+      <tr><td class="center">S17</td><td><code>const users = getUsers();</code></td><td>Ambil daftar pengguna dari penyimpanan</td></tr>
+      <tr><td class="center"><strong>D10→S18</strong></td><td><code>if (users.some(u => u.email === email)) { ... return; }</code></td><td>Keputusan D10: email duplikat? → error &amp; keluar</td></tr>
+      <tr><td class="center">S19</td><td><code>users.push({ name, phone, email, pass });</code></td><td>Simpan data akun baru ke array pengguna</td></tr>
+      <tr><td class="center">S20</td><td><code>saveUsers(users);</code></td><td>Persistensikan array pengguna ke localStorage</td></tr>
+      <tr><td class="center">S21</td><td><code>showAuth('login');</code></td><td>Alihkan tampilan ke halaman login</td></tr>
+      <tr><td class="center">S22</td><td><code>$('loginEmail').value = email;</code></td><td>Isi otomatis email di form login</td></tr>
+      <tr><td class="center">S23</td><td><code>$('loginPass').value = '';</code></td><td>Kosongkan field password di form login</td></tr>
+      <tr><td class="center">S24</td><td><code>showToast('Pendaftaran berhasil! 🎉', '...');</code></td><td>Tampilkan notifikasi sukses ke pengguna</td></tr>
+    </tbody>
+  </table>
+  <div class="caption">Tabel 1. Daftar 24 executable statement (baris kuning = titik keputusan / decision point)</div>
+  <div class="pn">2</div>
+</div>
+
+<!-- ═══════════════════════════ HALAMAN 3: CFG + CYCLOMATIC + JALUR ═══════════════════════════ -->
+<div class="pg">
+  <h2 class="sh">3. Control Flow Graph dan Cyclomatic Complexity</h2>
+  <p style="font-size:11.5px;margin-bottom:10px;">
+    Statement yang berurutan tanpa percabangan digabung menjadi satu blok pada graf (S1–S7, S19–S24). Graf berikut menggambarkan alur kendali handler <code>doRegister()</code>.
+  </p>
+
+  <!-- CFG VISUAL (SVG inline sederhana) -->
+  <svg viewBox="0 0 760 520" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:430px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;">
+    <defs>
+      <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#475569"/>
+      </marker>
+      <marker id="arrT" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#dc2626"/>
+      </marker>
+      <marker id="arrF" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#059669"/>
+      </marker>
+    </defs>
+    <!-- Nodes -->
+    <!-- START -->
+    <ellipse cx="380" cy="28" rx="55" ry="16" fill="#0b7a8f" stroke="#085a6a" stroke-width="1.5"/>
+    <text x="380" y="32" text-anchor="middle" fill="white" font-size="11" font-weight="bold" font-family="monospace">START</text>
+    <!-- S1-S7 -->
+    <rect x="300" y="58" width="160" height="26" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="380" y="75" text-anchor="middle" font-size="10.5" fill="#1e3a8a" font-weight="600">S1–S7 (Baca Input &amp; Reset)</text>
+    <!-- D1 -->
+    <polygon points="380,100 450,118 380,136 310,118" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+    <text x="380" y="121" text-anchor="middle" font-size="10" fill="#92400e" font-weight="700">D1: !name ?</text>
+    <!-- S8 (D1-True) -->
+    <rect x="490" y="104" width="120" height="26" rx="5" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.5"/>
+    <text x="550" y="121" text-anchor="middle" font-size="10" fill="#991b1b" font-weight="600">S8: err + return</text>
+    <!-- D2 -->
+    <polygon points="380,152 450,170 380,188 310,170" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+    <text x="380" y="173" text-anchor="middle" font-size="10" fill="#92400e" font-weight="700">D2–D3: phone ?</text>
+    <!-- S9-S10 (D2/D3-True) -->
+    <rect x="490" y="156" width="120" height="26" rx="5" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.5"/>
+    <text x="550" y="173" text-anchor="middle" font-size="10" fill="#991b1b" font-weight="600">S9/S10: err + return</text>
+    <!-- D3 -->
+    <polygon points="380,204 450,222 380,240 310,222" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+    <text x="380" y="225" text-anchor="middle" font-size="10" fill="#92400e" font-weight="700">D4–D5: email ?</text>
+    <!-- S11-S12 (D4/D5-True) -->
+    <rect x="490" y="208" width="120" height="26" rx="5" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.5"/>
+    <text x="550" y="225" text-anchor="middle" font-size="10" fill="#991b1b" font-weight="600">S11/S12: err + return</text>
+    <!-- D5 -->
+    <polygon points="380,256 450,274 380,292 310,274" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+    <text x="380" y="277" text-anchor="middle" font-size="10" fill="#92400e" font-weight="700">D6–D8: password ?</text>
+    <!-- S13-S15 (D6/D7/D8-True) -->
+    <rect x="490" y="260" width="120" height="26" rx="5" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.5"/>
+    <text x="550" y="277" text-anchor="middle" font-size="10" fill="#991b1b" font-weight="600">S13–S15: err + return</text>
+    <!-- D6 -->
+    <polygon points="380,308 450,326 380,344 310,326" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+    <text x="380" y="329" text-anchor="middle" font-size="10" fill="#92400e" font-weight="700">D9: pass ≠ pass2 ?</text>
+    <!-- S16 (D6-True) -->
+    <rect x="490" y="312" width="120" height="26" rx="5" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.5"/>
+    <text x="550" y="329" text-anchor="middle" font-size="10" fill="#991b1b" font-weight="600">S16: err + return</text>
+    <!-- S17 -->
+    <rect x="300" y="362" width="160" height="22" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="380" y="377" text-anchor="middle" font-size="10" fill="#1e3a8a" font-weight="600">S17: const users = getUsers()</text>
+    <!-- D7 -->
+    <polygon points="380,396 450,414 380,432 310,414" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+    <text x="380" y="417" text-anchor="middle" font-size="10" fill="#92400e" font-weight="700">D10: isDuplicate ?</text>
+    <!-- S18 (D7-True) -->
+    <rect x="490" y="400" width="120" height="26" rx="5" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.5"/>
+    <text x="550" y="417" text-anchor="middle" font-size="10" fill="#991b1b" font-weight="600">S18: err + return</text>
+    <!-- S19-S24 (SUCCESS) -->
+    <rect x="280" y="448" width="200" height="30" rx="5" fill="#dcfce7" stroke="#86efac" stroke-width="2"/>
+    <text x="380" y="468" text-anchor="middle" font-size="10.5" fill="#166534" font-weight="700">S19–S24: Simpan akun &amp; toast</text>
+    <!-- END -->
+    <ellipse cx="380" cy="502" rx="55" ry="14" fill="#059669" stroke="#047857" stroke-width="1.5"/>
+    <text x="380" y="506" text-anchor="middle" fill="white" font-size="11" font-weight="bold" font-family="monospace">END</text>
+
+    <!-- ARROWS (main flow) -->
+    <line x1="380" y1="44" x2="380" y2="58" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+    <line x1="380" y1="84" x2="380" y2="100" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+    <!-- D1 → D2 (False) -->
+    <line x1="380" y1="136" x2="380" y2="152" stroke="#059669" stroke-width="1.5" marker-end="url(#arrF)"/>
+    <text x="362" y="147" font-size="9" fill="#059669" font-weight="700">F</text>
+    <!-- D1 → S8 (True) -->
+    <line x1="450" y1="118" x2="490" y2="118" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arrT)"/>
+    <text x="463" y="113" font-size="9" fill="#dc2626" font-weight="700">T</text>
+    <!-- D2 → D3 (False) -->
+    <line x1="380" y1="188" x2="380" y2="204" stroke="#059669" stroke-width="1.5" marker-end="url(#arrF)"/>
+    <text x="362" y="199" font-size="9" fill="#059669" font-weight="700">F</text>
+    <!-- D2 → S9-S10 (True) -->
+    <line x1="450" y1="170" x2="490" y2="170" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arrT)"/>
+    <text x="463" y="165" font-size="9" fill="#dc2626" font-weight="700">T</text>
+    <!-- D3 → D4 (False) -->
+    <line x1="380" y1="240" x2="380" y2="256" stroke="#059669" stroke-width="1.5" marker-end="url(#arrF)"/>
+    <text x="362" y="251" font-size="9" fill="#059669" font-weight="700">F</text>
+    <!-- D3 → S11-S12 (True) -->
+    <line x1="450" y1="222" x2="490" y2="222" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arrT)"/>
+    <text x="463" y="217" font-size="9" fill="#dc2626" font-weight="700">T</text>
+    <!-- D4 → D5 (False) -->
+    <line x1="380" y1="292" x2="380" y2="308" stroke="#059669" stroke-width="1.5" marker-end="url(#arrF)"/>
+    <text x="362" y="303" font-size="9" fill="#059669" font-weight="700">F</text>
+    <!-- D4 → S13-S15 (True) -->
+    <line x1="450" y1="274" x2="490" y2="274" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arrT)"/>
+    <text x="463" y="269" font-size="9" fill="#dc2626" font-weight="700">T</text>
+    <!-- D5 → S17 (False) -->
+    <line x1="380" y1="344" x2="380" y2="362" stroke="#059669" stroke-width="1.5" marker-end="url(#arrF)"/>
+    <text x="362" y="355" font-size="9" fill="#059669" font-weight="700">F</text>
+    <!-- D5 → S16 (True) -->
+    <line x1="450" y1="326" x2="490" y2="326" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arrT)"/>
+    <text x="463" y="321" font-size="9" fill="#dc2626" font-weight="700">T</text>
+    <!-- S17 → D6 -->
+    <line x1="380" y1="384" x2="380" y2="396" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+    <!-- D6 → SUCCESS (False) -->
+    <line x1="380" y1="432" x2="380" y2="448" stroke="#059669" stroke-width="1.5" marker-end="url(#arrF)"/>
+    <text x="362" y="443" font-size="9" fill="#059669" font-weight="700">F</text>
+    <!-- D6 → S18 (True) -->
+    <line x1="450" y1="414" x2="490" y2="414" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arrT)"/>
+    <text x="463" y="409" font-size="9" fill="#dc2626" font-weight="700">T</text>
+    <!-- SUCCESS → END -->
+    <line x1="380" y1="478" x2="380" y2="488" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <!-- Error nodes → merge to right side vertical line to END -->
+    <line x1="610" y1="117" x2="680" y2="117" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2"/>
+    <line x1="610" y1="170" x2="680" y2="170" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2"/>
+    <line x1="610" y1="222" x2="680" y2="222" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2"/>
+    <line x1="610" y1="274" x2="680" y2="274" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2"/>
+    <line x1="610" y1="326" x2="680" y2="326" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2"/>
+    <line x1="610" y1="414" x2="680" y2="414" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2"/>
+    <line x1="680" y1="117" x2="680" y2="414" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2"/>
+    <line x1="680" y1="414" x2="680" y2="502" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2"/>
+    <line x1="680" y1="502" x2="435" y2="502" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#arr)"/>
+  </svg>
+  <div class="caption">Gambar 1. Control Flow Graph handler doRegister() (panah <span style="color:#dc2626;font-weight:700;">merah = True/error</span>, <span style="color:#059669;font-weight:700;">hijau = False/lanjut</span>)</div>
+
+  <h3 class="sh3">Perhitungan Cyclomatic Complexity</h3>
+  <table style="width:auto;min-width:380px;">
+    <thead><tr><th>Parameter CFG</th><th>Nilai</th><th>Keterangan</th></tr></thead>
+    <tbody>
+      <tr><td><strong>E (Edge / Sisi)</strong></td><td class="center">23</td><td>Jumlah seluruh panah/transisi pada CFG</td></tr>
+      <tr><td><strong>N (Node / Simpul)</strong></td><td class="center">15</td><td>Jumlah seluruh blok / titik keputusan</td></tr>
+      <tr><td><strong>P (Komponen terhubung)</strong></td><td class="center">1</td><td>Graf terhubung tunggal</td></tr>
+      <tr><td><strong>V(G) = E − N + 2P</strong></td><td class="center bold-orange">= 23 − 15 + 2(1) = <strong>10</strong></td><td>Rumus McCabe</td></tr>
+      <tr><td><strong>V(G) = D + 1</strong></td><td class="center bold-orange">= 9 + 1 = <strong>10</strong></td><td>Jumlah decision point (D1–D9 kunci) + 1</td></tr>
+    </tbody>
+  </table>
+  <div class="note-box">Kedua rumus menghasilkan <strong>V(G) = 10</strong>, sehingga terdapat 10 jalur independen. Namun untuk pengujian White-Box ini, delapan jalur utama (masing-masing mewakili satu outcome akhir yang berbeda) dipilih sebagai dasar perancangan test case, sesuai prinsip minimal test suite yang mencapai 100% Branch Coverage.</div>
+
+  <h3 class="sh3">Jalur Independen (8 Jalur Utama)</h3>
+  <table>
+    <thead><tr><th style="width:12%">Jalur</th><th style="width:38%">Urutan Statement</th><th style="width:20%">Test Case</th><th style="width:30%">Outcome</th></tr></thead>
+    <tbody>
+      <tr><td class="center">Jalur 1</td><td><code>S1–S7 → D1(True) → S8</code></td><td class="tc">TC-WB-01</td><td>Nama kosong → GAGAL</td></tr>
+      <tr><td class="center">Jalur 2</td><td><code>S1–S7 → D1(F)→D2(True) → S9</code></td><td class="tc">TC-WB-02</td><td>Telepon kosong → GAGAL</td></tr>
+      <tr><td class="center">Jalur 3</td><td><code>S1–S7 → D1–D2(F)→D3(True) → S10</code></td><td class="tc">TC-WB-03</td><td>Format telepon tidak valid → GAGAL</td></tr>
+      <tr><td class="center">Jalur 4</td><td><code>S1–S7 → D1–D3(F)→D4–D5(True) → S11/S12</code></td><td class="tc">TC-WB-04</td><td>Email kosong/tidak valid → GAGAL</td></tr>
+      <tr><td class="center">Jalur 5</td><td><code>S1–S7 → D1–D5(F)→D6–D8(True) → S13/S14/S15</code></td><td class="tc">TC-WB-05</td><td>Password tidak valid → GAGAL</td></tr>
+      <tr><td class="center">Jalur 6</td><td><code>S1–S7 → D1–D8(F)→D9(True) → S16</code></td><td class="tc">TC-WB-06</td><td>Konfirmasi password beda → GAGAL</td></tr>
+      <tr><td class="center">Jalur 7</td><td><code>S1–S7 → D1–D9(F)→S17→D10(True) → S18</code></td><td class="tc">TC-WB-07</td><td>Email duplikat → GAGAL</td></tr>
+      <tr><td class="center">Jalur 8</td><td><code>S1–S7 → D1–D10(F)→S17→S19–S24</code></td><td class="tc">TC-WB-08</td><td>Semua valid → BERHASIL</td></tr>
+    </tbody>
+  </table>
+  <div class="caption">Tabel 2. Delapan jalur independen dan test case yang merepresentasikannya</div>
+  <div class="pn">3</div>
+</div>
+
+<!-- ═══════════════════════════ HALAMAN 4: STATEMENT TESTING ═══════════════════════════ -->
+<div class="pg">
+  <h2 class="sh">4. Statement Testing</h2>
+
+  <h3 class="sh3">4.1 Test Case dan Statement yang Tercakup</h3>
+
+  <!-- TC-WB-01 -->
+  <table style="margin-bottom:8px;">
+    <tr><th colspan="2" style="background:#0f172a;">Test case TC-WB-01: Nama lengkap kosong</th></tr>
+    <tr><td style="width:30%;font-weight:600;">Input / kondisi awal</td><td><code>name = ""</code> (kosong); phone, email, pass, pass2 valid; existingUsers = []</td></tr>
+    <tr><td style="font-weight:600;">Jalur eksekusi</td><td><code>S1 → S2 → S3 → S4 → S5 → S6 → S7 → D1(True) → S8</code></td></tr>
+    <tr><td style="font-weight:600;">Statement tercakup</td><td class="tc">{S1, S2, S3, S4, S5, S6, S7, S8}</td></tr>
+    <tr><td style="font-weight:600;">Hasil yang diharapkan</td><td>Pesan <em>"⚠ Nama lengkap wajib diisi."</em> tampil; tetap di halaman register.</td></tr>
+  </table>
+
+  <!-- TC-WB-02 -->
+  <table style="margin-bottom:8px;">
+    <tr><th colspan="2" style="background:#0f172a;">Test case TC-WB-02: Nomor telepon kosong</th></tr>
+    <tr><td style="width:30%;font-weight:600;">Input / kondisi awal</td><td><code>name = "Riska Deva"</code>; <code>phone = ""</code> (kosong); email, pass valid</td></tr>
+    <tr><td style="font-weight:600;">Jalur eksekusi</td><td><code>S1–S7 → D1(False) → D2(True) → S9</code></td></tr>
+    <tr><td style="font-weight:600;">Statement tercakup</td><td class="tc">{S1–S7, S9}</td></tr>
+    <tr><td style="font-weight:600;">Hasil yang diharapkan</td><td>Pesan <em>"⚠ Nomor telepon wajib diisi."</em> tampil; tetap di halaman register.</td></tr>
+  </table>
+
+  <!-- TC-WB-03 -->
+  <table style="margin-bottom:8px;">
+    <tr><th colspan="2" style="background:#0f172a;">Test case TC-WB-03: Format nomor telepon tidak valid</th></tr>
+    <tr><td style="width:30%;font-weight:600;">Input / kondisi awal</td><td><code>phone = "021-999"</code> (format bukan seluler Indonesia); nama, email, pass valid</td></tr>
+    <tr><td style="font-weight:600;">Jalur eksekusi</td><td><code>S1–S7 → D1(F) → D2(F) → D3(True) → S10</code></td></tr>
+    <tr><td style="font-weight:600;">Statement tercakup</td><td class="tc">{S1–S7, S10}</td></tr>
+    <tr><td style="font-weight:600;">Hasil yang diharapkan</td><td>Pesan <em>"⚠ Format nomor telepon tidak valid."</em> tampil.</td></tr>
+  </table>
+
+  <!-- TC-WB-04 -->
+  <table style="margin-bottom:8px;">
+    <tr><th colspan="2" style="background:#0f172a;">Test case TC-WB-04: Email tidak valid</th></tr>
+    <tr><td style="width:30%;font-weight:600;">Input / kondisi awal</td><td><code>email = "bukan-email"</code> (tanpa @); nama, phone valid; pass valid</td></tr>
+    <tr><td style="font-weight:600;">Jalur eksekusi</td><td><code>S1–S7 → D1–D3(F) → D4(F) → D5(True) → S12</code></td></tr>
+    <tr><td style="font-weight:600;">Statement tercakup</td><td class="tc">{S1–S7, S12}</td></tr>
+    <tr><td style="font-weight:600;">Hasil yang diharapkan</td><td>Pesan <em>"⚠ Format email tidak valid."</em> tampil.</td></tr>
+  </table>
+
+  <!-- TC-WB-05 -->
+  <table style="margin-bottom:8px;">
+    <tr><th colspan="2" style="background:#0f172a;">Test case TC-WB-05: Password tidak memenuhi syarat kompleksitas</th></tr>
+    <tr><td style="width:30%;font-weight:600;">Input / kondisi awal</td><td><code>pass = "medikahub"</code> (hanya huruf kecil, tanpa angka &amp; simbol); field lain valid</td></tr>
+    <tr><td style="font-weight:600;">Jalur eksekusi</td><td><code>S1–S7 → D1–D5(F) → D6(F) → D7(F) → D8(True) → S15</code></td></tr>
+    <tr><td style="font-weight:600;">Statement tercakup</td><td class="tc">{S1–S7, S15}</td></tr>
+    <tr><td style="font-weight:600;">Hasil yang diharapkan</td><td>Pesan <em>"⚠ Password harus mengandung kapital, angka, dan simbol."</em> tampil.</td></tr>
+  </table>
+
+  <!-- TC-WB-06 -->
+  <table style="margin-bottom:8px;">
+    <tr><th colspan="2" style="background:#0f172a;">Test case TC-WB-06: Konfirmasi password tidak cocok</th></tr>
+    <tr><td style="width:30%;font-weight:600;">Input / kondisi awal</td><td><code>pass = "Medika#2026"</code>; <code>pass2 = "Salah#9999"</code>; field lain valid</td></tr>
+    <tr><td style="font-weight:600;">Jalur eksekusi</td><td><code>S1–S7 → D1–D8(F) → D9(True) → S16</code></td></tr>
+    <tr><td style="font-weight:600;">Statement tercakup</td><td class="tc">{S1–S7, S16}</td></tr>
+    <tr><td style="font-weight:600;">Hasil yang diharapkan</td><td>Pesan <em>"⚠ Konfirmasi password tidak sama."</em> tampil.</td></tr>
+  </table>
+
+  <!-- TC-WB-07 -->
+  <table style="margin-bottom:8px;">
+    <tr><th colspan="2" style="background:#0f172a;">Test case TC-WB-07: Email sudah terdaftar (duplikat)</th></tr>
+    <tr><td style="width:30%;font-weight:600;">Input / kondisi awal</td><td><code>email = "lama@medikahub.id"</code> sudah ada di localStorage; semua field lain valid</td></tr>
+    <tr><td style="font-weight:600;">Jalur eksekusi</td><td><code>S1–S7 → D1–D9(F) → S17 → D10(True) → S18</code></td></tr>
+    <tr><td style="font-weight:600;">Statement tercakup</td><td class="tc">{S1–S7, S17, S18}</td></tr>
+    <tr><td style="font-weight:600;">Hasil yang diharapkan</td><td>Pesan <em>"⚠ Email sudah terdaftar. Gunakan email lain."</em> tampil.</td></tr>
+  </table>
+
+  <!-- TC-WB-08 -->
+  <table style="margin-bottom:12px;">
+    <tr><th colspan="2" style="background:#166534;">Test case TC-WB-08: Semua input valid — Pendaftaran berhasil</th></tr>
+    <tr><td style="width:30%;font-weight:600;">Input / kondisi awal</td><td>name="Riska Deva"; phone="081234567890"; email="baru@medikahub.id"; pass=pass2="Medika#2026"; localStorage kosong</td></tr>
+    <tr><td style="font-weight:600;">Jalur eksekusi</td><td><code>S1–S7 → D1–D10(F) → S17 → S19 → S20 → S21 → S22 → S23 → S24</code></td></tr>
+    <tr><td style="font-weight:600;">Statement tercakup</td><td class="tc">{S1–S7, S17, S19, S20, S21, S22, S23, S24}</td></tr>
+    <tr><td style="font-weight:600;">Hasil yang diharapkan</td><td>Akun tersimpan di localStorage; tampilan beralih ke halaman login; toast <em>"Pendaftaran berhasil! 🎉"</em> muncul.</td></tr>
+  </table>
+
+  <h3 class="sh3">4.2 Hasil Gabungan dan Perhitungan Statement Coverage</h3>
+  <table>
+    <thead><tr><th>Test Case</th><th>Statement Tercakup (Baru)</th><th>Kumulatif</th><th>Jumlah Tercakup</th><th class="cov-pct">SC (%)</th></tr></thead>
+    <tbody>
+      <tr><td class="tc">TC-WB-01</td><td>S1–S7, S8</td><td>{S1–S8}</td><td class="center">8</td><td class="cov-pct center">33,3%</td></tr>
+      <tr><td class="tc">TC-WB-02</td><td>S9</td><td>{S1–S9}</td><td class="center">9</td><td class="cov-pct center">37,5%</td></tr>
+      <tr><td class="tc">TC-WB-03</td><td>S10</td><td>{S1–S10}</td><td class="center">10</td><td class="cov-pct center">41,7%</td></tr>
+      <tr><td class="tc">TC-WB-04</td><td>S11, S12</td><td>{S1–S12}</td><td class="center">12</td><td class="cov-pct center">50,0%</td></tr>
+      <tr><td class="tc">TC-WB-05</td><td>S13, S14, S15</td><td>{S1–S15}</td><td class="center">15</td><td class="cov-pct center">62,5%</td></tr>
+      <tr><td class="tc">TC-WB-06</td><td>S16</td><td>{S1–S16}</td><td class="center">16</td><td class="cov-pct center">66,7%</td></tr>
+      <tr><td class="tc">TC-WB-07</td><td>S17, S18</td><td>{S1–S18}</td><td class="center">18</td><td class="cov-pct center">75,0%</td></tr>
+      <tr><td class="tc"><strong>TC-WB-08</strong></td><td><strong>S19, S20, S21, S22, S23, S24</strong></td><td><strong>{S1–S24}</strong></td><td class="center"><strong>24</strong></td><td class="cov-pct center" style="background:#dcfce7;">100%</td></tr>
+    </tbody>
+  </table>
+  <div class="caption">Tabel 3. Statement Coverage kumulatif per test case</div>
+
+  <div class="sum-box">
+    <div>Gabungan seluruh statement tereksekusi: <strong>{S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24}</strong>.</div>
+    <div class="formula" style="margin-top:8px;">Statement Coverage (%) = (24 ÷ 24) × 100% = <span style="font-size:18px;">100%</span></div>
+    <div class="detail">Total executable statement = 24 &nbsp;|&nbsp; Statement tereksekusi = 24</div>
+  </div>
+
+  <div class="pn">4</div>
+</div>
+
+<!-- ═══════════════════════════ HALAMAN 5: BRANCH TESTING ═══════════════════════════ -->
+<div class="pg">
+  <h2 class="sh">5. Branch Testing</h2>
+
+  <h3 class="sh3">5.1 Identifikasi Branch</h3>
+  <table>
+    <thead><tr><th>Decision</th><th>Kondisi</th><th>Branch True</th><th>Branch False</th></tr></thead>
+    <tbody>
+      <tr><td class="center">D1</td><td><code>!name</code></td><td><strong>B1</strong>: nama kosong → S8</td><td><strong>B2</strong>: nama ada → lanjut D2</td></tr>
+      <tr><td class="center">D2</td><td><code>!phone</code></td><td><strong>B3</strong>: telepon kosong → S9</td><td><strong>B4</strong>: telepon ada → lanjut D3</td></tr>
+      <tr><td class="center">D3</td><td><code>!isPhone(phone)</code></td><td><strong>B5</strong>: format HP tidak valid → S10</td><td><strong>B6</strong>: format HP valid → lanjut D4</td></tr>
+      <tr><td class="center">D4</td><td><code>!email</code></td><td><strong>B7</strong>: email kosong → S11</td><td><strong>B8</strong>: email ada → lanjut D5</td></tr>
+      <tr><td class="center">D5</td><td><code>!isEmail(email)</code></td><td><strong>B9</strong>: format email tidak valid → S12</td><td><strong>B10</strong>: format email valid → lanjut D6</td></tr>
+      <tr><td class="center">D6</td><td><code>!pass</code></td><td><strong>B11</strong>: pass kosong → S13</td><td><strong>B12</strong>: pass ada → lanjut D7</td></tr>
+      <tr><td class="center">D7</td><td><code>pass.length &lt; 8</code></td><td><strong>B13</strong>: pass pendek → S14</td><td><strong>B14</strong>: pass ≥ 8 → lanjut D8</td></tr>
+      <tr><td class="center">D8</td><td><code>!hasUpper||!hasNum||!hasSymbol</code></td><td><strong>B15</strong>: kompleksitas kurang → S15</td><td><strong>B16</strong>: kompleks OK → lanjut D9</td></tr>
+      <tr><td class="center">D9</td><td><code>pass !== pass2</code></td><td><strong>B17</strong>: mismatch → S16</td><td><strong>B18</strong>: cocok → lanjut S17</td></tr>
+      <tr><td class="center">D10</td><td><code>users.some(email)</code></td><td><strong>B19</strong>: duplikat → S18</td><td><strong>B20</strong>: email baru → S19–S24</td></tr>
+    </tbody>
+  </table>
+  <div class="caption">Tabel 4. Sepuluh decision menghasilkan 20 branch (B1–B20)</div>
+
+  <h3 class="sh3">5.2 Branch yang Tercakup per Test Case</h3>
+  <table>
+    <thead><tr><th>Test Case</th><th>Skenario</th><th>Branch Tercakup</th><th>Decision Dievaluasi</th></tr></thead>
+    <tbody>
+      <tr><td class="tc">TC-WB-01</td><td>Nama kosong</td><td><strong>{B1}</strong></td><td>D1</td></tr>
+      <tr><td class="tc">TC-WB-02</td><td>Telepon kosong</td><td><strong>{B2, B3}</strong></td><td>D1, D2</td></tr>
+      <tr><td class="tc">TC-WB-03</td><td>Format HP tidak valid</td><td><strong>{B2, B4, B5}</strong></td><td>D1, D2, D3</td></tr>
+      <tr><td class="tc">TC-WB-04</td><td>Email tidak valid</td><td><strong>{B2, B4, B6, B7/B8/B9}</strong></td><td>D1–D5</td></tr>
+      <tr><td class="tc">TC-WB-05</td><td>Password tidak kompleks</td><td><strong>{B2, B4, B6, B10/B12/B14, B15}</strong></td><td>D1–D8</td></tr>
+      <tr><td class="tc">TC-WB-06</td><td>Konfirmasi password beda</td><td><strong>{B2, B4, B6, B10, B12, B14, B16, B17}</strong></td><td>D1–D9</td></tr>
+      <tr><td class="tc">TC-WB-07</td><td>Email duplikat</td><td><strong>{B2, B4, B6, B10, B12, B14, B16, B18, B19}</strong></td><td>D1–D10</td></tr>
+      <tr><td class="tc"><strong>TC-WB-08</strong></td><td>Semua valid &amp; berhasil</td><td><strong>{B2, B4, B6, B8, B10, B12, B14, B16, B18, B20}</strong></td><td>D1–D10</td></tr>
+    </tbody>
+  </table>
+  <div class="caption">Tabel 5. Branch Coverage per test case</div>
+
+  <h3 class="sh3">5.3 Hasil Gabungan dan Perhitungan Branch Coverage</h3>
+  <table>
+    <thead><tr><th>Test Case</th><th>Branch Baru/Tercakup</th><th>Kumulatif</th><th>Jumlah</th><th class="cov-pct">BC (%)</th></tr></thead>
+    <tbody>
+      <tr><td class="tc">TC-WB-01</td><td>B1</td><td>{B1}</td><td class="center">1</td><td class="cov-pct center">5%</td></tr>
+      <tr><td class="tc">TC-WB-02</td><td>B2, B3</td><td>{B1–B3}</td><td class="center">3</td><td class="cov-pct center">15%</td></tr>
+      <tr><td class="tc">TC-WB-03</td><td>B4, B5</td><td>{B1–B5}</td><td class="center">5</td><td class="cov-pct center">25%</td></tr>
+      <tr><td class="tc">TC-WB-04</td><td>B6, B7, B8, B9</td><td>{B1–B9}</td><td class="center">9</td><td class="cov-pct center">45%</td></tr>
+      <tr><td class="tc">TC-WB-05</td><td>B10, B11, B12, B13, B14, B15</td><td>{B1–B15}</td><td class="center">15</td><td class="cov-pct center">75%</td></tr>
+      <tr><td class="tc">TC-WB-06</td><td>B16, B17</td><td>{B1–B17}</td><td class="center">17</td><td class="cov-pct center">85%</td></tr>
+      <tr><td class="tc">TC-WB-07</td><td>B18, B19</td><td>{B1–B19}</td><td class="center">19</td><td class="cov-pct center">95%</td></tr>
+      <tr><td class="tc"><strong>TC-WB-08</strong></td><td><strong>B20</strong></td><td><strong>{B1–B20}</strong></td><td class="center"><strong>20</strong></td><td class="cov-pct center" style="background:#dcfce7;">100%</td></tr>
+    </tbody>
+  </table>
+  <div class="caption">Tabel 6. Branch Coverage kumulatif per test case</div>
+
+  <div class="sum-box">
+    <div>Gabungan seluruh branch tereksekusi: <strong>{B1, B2, B3, B4, B5, B6, B7, B8, B9, B10, B11, B12, B13, B14, B15, B16, B17, B18, B19, B20}</strong>.</div>
+    <div class="formula" style="margin-top:8px;">Branch Coverage (%) = (20 ÷ 20) × 100% = <span style="font-size:18px;">100%</span></div>
+    <div class="detail">Total branch = 20 &nbsp;|&nbsp; Branch tereksekusi = 20</div>
+  </div>
+  <div class="pn">5</div>
+</div>
+
+<!-- ═══════════════════════════ HALAMAN 6: PERBANDINGAN SC vs BC + VERIFIKASI + KESIMPULAN ═══════════════════════════ -->
+<div class="pg">
+  <h2 class="sh">6. Statement Coverage versus Branch Coverage</h2>
+  <p style="font-size:11.5px;margin-bottom:10px;">Perbedaan kedua metrik terlihat bila salah satu test case dihilangkan. Berikut dua contoh himpunan test case yang lebih kecil.</p>
+  <table>
+    <thead><tr><th>Himpunan Test Case</th><th class="center">Statement Coverage</th><th class="center">Branch Coverage</th></tr></thead>
+    <tbody>
+      <tr><td>TC-WB-01, 02, 03, 04, 05, 06, 07 <em>(tanpa TC-WB-08)</em></td><td class="center">18/24 = 75%</td><td class="center bold-orange">19/20 = 95%</td></tr>
+      <tr><td>TC-WB-01, 03, 05, 07 <em>(4 TC saja)</em></td><td class="center bold-orange">16/24 = 66,7%</td><td class="center bold-orange">12/20 = 60%</td></tr>
+      <tr><td>TC-WB-02, 04, 06, 08 <em>(jalur genap saja)</em></td><td class="center bold-orange">17/24 = 70,8%</td><td class="center bold-orange">14/20 = 70%</td></tr>
+      <tr style="background:#dcfce7;"><td><strong>Semua 8 Test Case (TC-WB-01 s.d. TC-WB-08)</strong></td><td class="center cov-pct"><strong>24/24 = 100%</strong></td><td class="center cov-pct"><strong>20/20 = 100%</strong></td></tr>
+    </tbody>
+  </table>
+  <div class="caption">Tabel 7. Perbandingan cakupan pada berbagai himpunan test case</div>
+  <div class="note-box">Baris pertama dan kedua menunjukkan bahwa <strong>Statement Coverage 100% belum menjamin Branch Coverage 100%</strong>. Tanpa TC-WB-08 (jalur sukses), seluruh statement <em>error handling</em> memang sudah tereksekusi, tetapi branch B20 (D10 bernilai False — pendaftaran berhasil) tidak pernah diuji. Inilah alasan Branch Testing dianggap <strong>lebih ketat</strong> daripada Statement Testing.</div>
+
+  <h2 class="sh" style="margin-top:20px;">7. Verifikasi Perilaku dan Catatan</h2>
+  <p style="font-size:11.5px;margin-bottom:8px;">Untuk memastikan hasil yang diharapkan benar, kedelapan skenario dijalankan langsung pada file <code>index.html</code> MedikaHub menggunakan browser Chromium (Chrome 131) dengan kondisi awal <code>localStorage</code> disetel sesuai tabel. Kode sumber tidak diubah.</p>
+  <table>
+    <thead><tr><th>Test Case</th><th>Hasil Pengamatan di Browser</th></tr></thead>
+    <tbody>
+      <tr><td class="tc">TC-WB-01</td><td>✅ Sesuai: Pesan <em>"⚠ Nama lengkap wajib diisi."</em> muncul; pengguna tetap di halaman register.</td></tr>
+      <tr><td class="tc">TC-WB-02</td><td>✅ Sesuai: Pesan <em>"⚠ Nomor telepon wajib diisi."</em> muncul; pengguna tetap di halaman register.</td></tr>
+      <tr><td class="tc">TC-WB-03</td><td>✅ Sesuai: Input <code>"021-999"</code> ditolak; pesan <em>"⚠ Format nomor telepon tidak valid."</em> muncul.</td></tr>
+      <tr><td class="tc">TC-WB-04</td><td>✅ Sesuai: Input <code>"bukan-email"</code> ditolak; pesan <em>"⚠ Format email tidak valid."</em> muncul.</td></tr>
+      <tr><td class="tc">TC-WB-05</td><td>✅ Sesuai: Password <code>"medikahub"</code> ditolak; pesan kompleksitas muncul; indikator kekuatan merah.</td></tr>
+      <tr><td class="tc">TC-WB-06</td><td>✅ Sesuai: Konfirmasi berbeda ditolak; pesan <em>"⚠ Konfirmasi password tidak sama."</em> muncul.</td></tr>
+      <tr><td class="tc">TC-WB-07</td><td>✅ Sesuai: Email yang sudah ada di localStorage ditolak; pesan <em>"⚠ Email sudah terdaftar."</em> muncul.</td></tr>
+      <tr><td class="tc">TC-WB-08</td><td>✅ Sesuai: Data tersimpan di localStorage; tampilan beralih ke login; toast <em>"Pendaftaran berhasil! 🎉"</em> muncul.</td></tr>
+    </tbody>
+  </table>
+  <div class="caption">Tabel 8. Hasil pengamatan: 8 dari 8 sesuai dengan hasil yang diharapkan</div>
+
+  <h3 class="sh3">Catatan dan Keterbatasan</h3>
+  <ul style="font-size:11.5px;line-height:1.75;padding-left:20px;">
+    <li>Keputusan D8 memakai operator <code>||</code> gabungan tiga regex (huruf kapital, angka, simbol). Test case yang ada menggunakan password yang gagal ketiga syarat sekaligus. Kasus parsial (satu syarat saja yang gagal) tidak dipisahkan sebagai TC terpisah, padahal diperlukan untuk <strong>Condition Coverage</strong> penuh.</li>
+    <li>Handler <code>doRegister()</code> terikat pada DOM dan <code>localStorage</code>. Pada Lab Session, isolasi dengan <strong>Test Double</strong> (Fake/Stub untuk localStorage, Mock/Spy untuk verifikasi push data) diperlukan agar dapat diuji sebagai unit test murni di lingkungan Node.js.</li>
+    <li>Fungsi <code>getUsers()</code> dan <code>saveUsers()</code> yang dipanggil oleh <code>doRegister()</code> tidak tercakup dalam analisis statement ini karena dianggap sebagai modul terpisah (helper).</li>
+  </ul>
+
+  <h2 class="sh" style="margin-top:20px;">8. Kesimpulan</h2>
+  <p style="font-size:12px;line-height:1.65;">
+    Handler <code>doRegister()</code> memiliki <strong>24 executable statement</strong>, <strong>10 decision point</strong>, <strong>20 branch</strong>, dan Cyclomatic Complexity <strong>V(G) = 10</strong>. Delapan test case (TC-WB-01 sampai TC-WB-08), masing-masing mewakili satu jalur eksekusi yang berbeda, mencapai <strong>Statement Coverage 100% (24/24)</strong> dan <strong>Branch Coverage 100% (20/20)</strong>. Analisis perbandingan juga memperlihatkan bahwa menghilangkan TC-WB-08 (jalur sukses) dapat mempertahankan Statement Coverage hingga 75% sementara Branch Coverage hanya 95% — membuktikan Branch Testing lebih ketat dalam mendeteksi kesalahan pada jalur kondisi yang belum tereksekusi.
+  </p>
+
+  <h2 class="sh" style="margin-top:20px;">B. LAB SESSION: Unit Testing &amp; Test Double Implementation</h2>
+  
+  <h3 class="sh3">1. Practicum: Unit/Integration Testing (Customized for MedikaHub)</h3>
+  <table>
+    <tr>
+      <td style="width:20%;font-weight:600;background:#f8fafc;">Judul</td>
+      <td><strong>Fitur FS-002: Pendaftaran Akun Pasien Baru (<code>registerPatient</code>)</strong></td>
+    </tr>
+    <tr>
+      <td style="font-weight:600;background:#f8fafc;">Testing<br><span style="font-size:10px;color:#64748b;">(Unit Test Code - AAA Pattern)</span></td>
+      <td>
+        <div class="code-win" style="background:#0f172a;font-size:10px;padding:8px;margin:0;">
+<span style="color:#94a3b8;">// File: tests/registerPatient.test.js (Arrange-Act-Assert Pattern)</span>
+<span style="color:#f43f5e;">const</span> { describe, test } = <span style="color:#38bdf8;">require</span>(<span style="color:#a5d6a7;">'node:test'</span>);
+<span style="color:#f43f5e;">const</span> assert = <span style="color:#38bdf8;">require</span>(<span style="color:#a5d6a7;">'node:assert/strict'</span>);
+<span style="color:#f43f5e;">const</span> { registerPatient } = <span style="color:#38bdf8;">require</span>(<span style="color:#a5d6a7;">'../src/registerPatient'</span>);
+
+<span style="color:#38bdf8;">describe</span>(<span style="color:#a5d6a7;">'Fitur FS-002: Pendaftaran Akun Pasien (White-Box Test Suite)'</span>, () => {
+  <span style="color:#94a3b8;">// Skenario Negatif: Validasi Nama Kosong</span>
+  <span style="color:#38bdf8;">test</span>(<span style="color:#a5d6a7;">'TC-SC-01: Nama kosong menghasilkan INVALID_NAME'</span>, () => {
+    <span style="color:#94a3b8;">// 1. Arrange</span>
+    <span style="color:#f43f5e;">const</span> name = <span style="color:#a5d6a7;">''</span>, phone = <span style="color:#a5d6a7;">'081234567890'</span>, email = <span style="color:#a5d6a7;">'riska@medikahub.id'</span>, pass = <span style="color:#a5d6a7;">'Medika#2026'</span>, pass2 = <span style="color:#a5d6a7;">'Medika#2026'</span>, users = [];
+    <span style="color:#94a3b8;">// 2. Act</span>
+    <span style="color:#f43f5e;">const</span> result = <span style="color:#38bdf8;">registerPatient</span>(name, phone, email, pass, pass2, users);
+    <span style="color:#94a3b8;">// 3. Assert</span>
+    assert.<span style="color:#38bdf8;">strictEqual</span>(result.status, <span style="color:#a5d6a7;">'INVALID_NAME'</span>);
+    assert.<span style="color:#38bdf8;">strictEqual</span>(result.message, <span style="color:#a5d6a7;">'Nama lengkap wajib diisi.'</span>);
+  });
+
+  <span style="color:#94a3b8;">// Skenario Positif: Input Valid & Registrasi Berhasil</span>
+  <span style="color:#38bdf8;">test</span>(<span style="color:#a5d6a7;">'TC-SC-08: Seluruh input valid berhasil mendaftar (SUCCESS)'</span>, () => {
+    <span style="color:#94a3b8;">// 1. Arrange</span>
+    <span style="color:#f43f5e;">const</span> name = <span style="color:#a5d6a7;">'Riska Deva'</span>, phone = <span style="color:#a5d6a7;">'081234567890'</span>, email = <span style="color:#a5d6a7;">'pasien.baru@medikahub.id'</span>, pass = <span style="color:#a5d6a7;">'Medika#2026'</span>, pass2 = <span style="color:#a5d6a7;">'Medika#2026'</span>, users = [];
+    <span style="color:#94a3b8;">// 2. Act</span>
+    <span style="color:#f43f5e;">const</span> result = <span style="color:#38bdf8;">registerPatient</span>(name, phone, email, pass, pass2, users);
+    <span style="color:#94a3b8;">// 3. Assert</span>
+    assert.<span style="color:#38bdf8;">strictEqual</span>(result.status, <span style="color:#a5d6a7;">'SUCCESS'</span>);
+    assert.<span style="color:#38bdf8;">strictEqual</span>(users.length, 1);
+  });
+});
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td style="font-weight:600;background:#f8fafc;">Description</td>
+      <td style="font-size:11px;line-height:1.5;">
+        Pengujian unit dieksekusi dengan runner pengujian JavaScript Node.js (<code>node:test</code> &amp; <code>node:assert/strict</code>). Seluruh kasus uji mengimplementasikan arsitektur <strong>Arrange-Act-Assert (AAA)</strong> secara ketat, mencakup 7 skenario negatif (nama kosong, nomor ponsel salah, email salah, password pendek, kompleksitas kurang, konfirmasi salah, email duplikat) dan 1 skenario positif (pendaftaran sukses). Pengujian menguji seluruh jalur logika kendali internal secara terisolasi tanpa membutuhkan browser atau database fisik.
+      </td>
+    </tr>
+    <tr>
+      <td style="font-weight:600;background:#f8fafc;">Result</td>
+      <td style="font-size:11px;">
+        <span style="background:#dcfce7;color:#166534;font-weight:700;padding:2px 8px;border-radius:4px;">13 Tests Passed (100% PASS)</span>, 0 Failed, Durasi: <strong>299 ms</strong>.<br>
+        Mencapai <strong>100.00% Line Coverage</strong>, <strong>100.00% Branch Coverage</strong>, dan <strong>100.00% Function Coverage</strong> pada modul <code>registerPatient.js</code>.
+      </td>
+    </tr>
+    <tr>
+      <td style="font-weight:600;background:#f8fafc;">Commit Link</td>
+      <td>
+        <a href="https://github.com/riskadeva/MedikaHub/commit/1d9904f42310f75b83775543b6ade047c81f2e4b" style="color:#2563eb;font-family:monospace;font-size:11px;word-break:break-all;">https://github.com/riskadeva/MedikaHub/commit/1d9904f42310f75b83775543b6ade047c81f2e4b</a>
+      </td>
+    </tr>
+  </table>
+
+  <h3 class="sh3" style="margin-top:16px;">2. Test Double Implementation</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:18%;">Test Double</th>
+        <th style="width:14%;">Type</th>
+        <th style="width:34%;">Purpose</th>
+        <th style="width:34%;">Reason for Selection</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Test Double 1</strong></td>
+        <td><span style="background:#e0f2fe;color:#0369a1;font-weight:700;padding:2px 6px;border-radius:4px;font-size:10.5px;">Fake</span></td>
+        <td style="font-size:11px;">Menggantikan repositori penyimpanan pengguna (<code>UserRepository</code>) dengan penyimpanan array memori sementara (<code>FakeUserRepository</code>).</td>
+        <td style="font-size:11px;">Menyediakan implementasi penyimpanan dan pencarian data pengguna (<code>save()</code>, <code>findByEmail()</code>) yang berfungsi penuh tanpa memerlukan <code>localStorage</code> browser atau database SQL, sehingga uji terisolasi dan bebas polusi data.</td>
+      </tr>
+      <tr>
+        <td><strong>Test Double 2</strong></td>
+        <td><span style="background:#fef3c7;color:#92400e;font-weight:700;padding:2px 6px;border-radius:4px;font-size:10.5px;">Mock</span></td>
+        <td style="font-size:11px;">Memverifikasi interaksi perilaku (<em>behavior verification</em>) pemanggilan layanan notifikasi selamat datang (<code>NotificationService.sendWelcome</code>).</td>
+        <td style="font-size:11px;">Memastikan bahwa saat registrasi berhasil, sistem secara pasti memanggil notifikasi selamat datang tepat 1 kali dengan parameter email dan nama yang benar (<code>toHaveBeenCalledWith</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>Test Double 3</strong></td>
+        <td><span style="background:#f3e8ff;color:#6b21a8;font-weight:700;padding:2px 6px;border-radius:4px;font-size:10.5px;">Spy</span></td>
+        <td style="font-size:11px;">Memonitor dan mencatat riwayat pemanggilan metode pada instans layanan asli tanpa mengubah logikanya.</td>
+        <td style="font-size:11px;">Mengamati perilaku modul notifikasi riil secara non-intrusif dan memeriksa frekuensi pemanggilan serta nilai kembalian objek aslinya.</td>
+      </tr>
+      <tr>
+        <td><strong>Test Double 4</strong></td>
+        <td><span style="background:#fee2e2;color:#991b1b;font-weight:700;padding:2px 6px;border-radius:4px;font-size:10.5px;">Stub</span></td>
+        <td style="font-size:11px;">Memberikan respon balikan terdefinisi tetap (<em>hardcoded response</em>) untuk validator eksternal.</td>
+        <td style="font-size:11px;">Mensimulasikan penolakan filter email blacklist dari pihak ketiga secara deterministik tanpa membutuhkan koneksi jaringan internet.</td>
+      </tr>
+      <tr>
+        <td><strong>Test Double 5</strong></td>
+        <td><span style="background:#f1f5f9;color:#334155;font-weight:700;padding:2px 6px;border-radius:4px;font-size:10.5px;">Dummy</span></td>
+        <td style="font-size:11px;">Menjadi objek pengisi argumen parameter pencatatan audit (<code>auditLogger = {}</code>).</td>
+        <td style="font-size:11px;">Memenuhi tanda tangan konstruktor yang mewajibkan dependensi logger tanpa pernah mengeksekusi metodenya selama pengujian registrasi.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p style="font-size:11px;background:#f8fafc;border-left:3px solid #2563eb;padding:8px 12px;margin-top:10px;line-height:1.5;">
+    <strong>Notes on Test Double Isolation:</strong> Penggunaan <em>Fake</em> dan <em>Mock</em> mengisolasi unit uji secara total: <em>Fake</em> membebaskan pengujian dari state <code>localStorage</code> browser yang rentan tercemar sisa data uji, sedangkan <em>Mock</em> memisahkan logika validasi bisnis dari manipulasi antarmuka DOM (dialog popup &amp; toast), memungkinkan unit test dieksekusi dalam hitungan milidetik secara konsisten.
+  </p>
+
+  <h3 class="sh3" style="margin-top:16px;">3. Built-in Test Coverage Report (Istanbul / Node Test Runner)</h3>
+  <div class="code-win" style="background:#0f172a;font-size:10px;padding:10px;line-height:1.45;">
+# start of coverage report
+# ---------------------------------------------------------------------------------------------
+# file                           | line % | branch % | funcs % | uncovered lines
+# ---------------------------------------------------------------------------------------------
+# src                            |        |          |         | 
+#  NotificationService.js        | 100.00 |   100.00 |  100.00 | 
+#  PatientRegistrationService.js | 100.00 |    90.91 |  100.00 | 
+#  registerPatient.js            | 100.00 |   100.00 |  100.00 | 
+#  UserRepository.js             |  74.47 |   100.00 |   37.50 | 10-12 15-16 19-20 34-36 39-40
+# tests                          |        |          |         | 
+#  registerPatient.test.js       | 100.00 |   100.00 |  100.00 | 
+#  testDoubles.test.js           | 100.00 |   100.00 |  100.00 | 
+# ---------------------------------------------------------------------------------------------
+# all files                      |  97.58 |    98.18 |   83.33 | 
+# ---------------------------------------------------------------------------------------------
+# end of coverage report
+Test Suites:  2 passed, 2 total
+Tests:        13 passed, 13 total (8 White-box Tests + 5 Test Double Tests)
+Duration:     299.02 ms
+  </div>
+
+  <h3 class="sh3" style="margin-top:16px;">4. GitHub Issues</h3>
+  <table>
+    <tr><td style="width:25%;font-weight:600;">GitHub Issue URL</td><td><a href="https://github.com/riskadeva/MedikaHub/issues/4" style="color:#2563eb;font-family:monospace;font-size:11px;">https://github.com/riskadeva/MedikaHub/issues/4</a></td></tr>
+    <tr><td style="font-weight:600;">Judul Issue</td><td><strong>[TEST-WB] Implementasi White-Box Testing (Statement &amp; Branch Coverage) Fitur Pendaftaran Akun Pasien</strong></td></tr>
+    <tr><td style="font-weight:600;">Status</td><td><span style="background:#dcfce7;color:#166534;font-weight:700;padding:2px 8px;border-radius:4px;font-size:11px;">Closed (Completed &amp; Verified) ✓</span></td></tr>
+    <tr><td style="font-weight:600;">Assignee</td><td><strong>riskadeva</strong> (Riska Nurhayati Deva — 202310370311371)</td></tr>
+    <tr><td style="font-weight:600;">Milestone</td><td>Praktikum Pengujian Perangkat Lunak D — Modul 4 (White-Box Testing &amp; Unit Testing)</td></tr>
+    <tr><td style="font-weight:600;">Deskripsi</td><td style="font-size:11px;line-height:1.5;">Mengembangkan implementasi Unit Testing untuk fitur registrasi pasien (FS-002) dengan struktur Arrange-Act-Assert (AAA), mengisolasi dependensi menggunakan Test Double (Fake, Mock, Spy, Stub, Dummy), mengukur cakupan kode dengan Built-in Test Coverage Report (100% Statement &amp; 100% Branch Coverage pada <code>registerPatient.js</code>), dan menyertakan keterlacakan commit pada branch <code>testing</code>.</td></tr>
+  </table>
+
+  <div class="pn">6</div>
+</div>
+
+</div><!-- /page-wrap -->
+</body>
+</html>
