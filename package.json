@@ -5,8 +5,15 @@
   "main": "src/registerPatient.js",
   "scripts": {
     "test": "node --test --experimental-test-coverage tests/*.test.js",
-    "test:unit": "node --test --experimental-test-coverage tests/registerPatient.test.js",
-    "test:doubles": "node --test --experimental-test-coverage tests/testDoubles.test.js"
+    "test:fs01": "node --test --test-name-pattern=\"FS-001\" tests/allFeatures.test.js",
+    "test:fs02": "node --test tests/registerPatient.test.js",
+    "test:fs03": "node --test --test-name-pattern=\"FS-003\" tests/allFeatures.test.js",
+    "test:fs04": "node --test --test-name-pattern=\"FS-004\" tests/allFeatures.test.js",
+    "test:fs05": "node --test --test-name-pattern=\"FS-005\" tests/allFeatures.test.js",
+    "test:fs06": "node --test --test-name-pattern=\"FS-006\" tests/allFeatures.test.js",
+    "test:fs07": "node --test --test-name-pattern=\"FS-007\" tests/allFeatures.test.js",
+    "test:fs08": "node --test --test-name-pattern=\"FS-008\" tests/allFeatures.test.js",
+    "test:doubles": "node --test tests/testDoubles.test.js"
   },
   "keywords": [
     "white-box-testing",
